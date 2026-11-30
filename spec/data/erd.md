@@ -120,19 +120,9 @@ CREATE TABLE setlist (
     id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     concert_id bigint NOT NULL,
     setlist_fm_id varchar(50) NOT NULL UNIQUE,
-    collected_at timestamp NOT NULL,
-    attribution_url text
+    collected_at timestamp NOT NULL
 );
 CREATE INDEX idx_setlist_concert_id ON setlist (concert_id);
-
-CREATE TABLE setlist_track (
-    id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    setlist_id bigint NOT NULL,
-    position int NOT NULL,
-    song_name varchar(255) NOT NULL,
-    info text
-);
-CREATE INDEX idx_setlist_track_setlist_id ON setlist_track (setlist_id);
 
 CREATE TABLE release_group (
     id                 bigint       GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -328,8 +318,7 @@ CREATE INDEX idx_withdrawn_identity_expires_at ON withdrawn_identity (expires_at
 | `concert_artist` | 공연-아티스트 매핑 (어드민 승인 후 확정된 관계) |
 | `concert_artist_candidate` | 파이프라인 매칭 후 관리자 검토 대기 후보 (승인 시 concert_artist로 이동, 거절 시 concert=EXCLUDED). 어드민 수동 추가·삭제 가능 |
 | `user_concert_calendar` | 유저 공연 일정 저장 |
-| `setlist` | 공연↔setlist.fm 셋리스트 ID 매칭 (Data 소유). BE는 `concert_id`별 최신 `collected_at` 1건의 `setlist_fm_id`만 사용하고 트랙은 요청 시 setlist.fm에서 조회. `attribution_url` 컬럼은 삭제 예정 (Data#96 배포 후 V47 마이그레이션) |
-| `setlist_track` | 셋리스트 트랙 목록 (Data 소유). BE 미사용, 삭제 예정 (Data#96 배포 후 V47 마이그레이션) |
+| `setlist` | 공연↔setlist.fm 셋리스트 ID 매칭 (Data 소유). BE는 `concert_id`별 최신 `collected_at` 1건의 `setlist_fm_id`만 사용하고 트랙은 요청 시 setlist.fm에서 조회 |
 | `release_group` | 앨범·싱글·EP (MusicBrainz 또는 Spotify 기반) (Data 소유) |
 | `track` | 릴리즈 트랙 (MusicBrainz 또는 Spotify 기반) (Data 소유) |
 | `inquiry` | 유저 문의 |
@@ -409,3 +398,4 @@ CREATE INDEX idx_withdrawn_identity_expires_at ON withdrawn_identity (expires_at
 | 2026-11-08 | post.comment_count를 삭제되지 않은 댓글·답글 수로 재집계 (V45 마이그레이션) |
 | 2026-11-11 | notice.content text → jsonb(TipTap JSON) 변환 (V46 마이그레이션) |
 | 2026-11-30 | withdrawn_identity 테이블 추가 — 탈퇴 회원 소셜 식별자 HMAC 해시 보관 (V47 마이그레이션, Backend#140 병합 2026-12-02 이후 예정) |
+| 2026-11-30 | setlist_track 테이블·setlist.attribution_url 컬럼 삭제 — setlist.fm 데이터 사본 미보관(Backend#151·Data#96 후속) (V48 마이그레이션, Backend#140) |

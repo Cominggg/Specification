@@ -7,6 +7,7 @@
 - `spec/api/_index.md` — Backend#140: 에러 응답 예외 필드에 `REJOIN_RESTRICTED`의 `rejoinAvailableAt` 추가, 공통 403 행에 `REJOIN_RESTRICTED` 추가
 - `spec/infra/deployment.md` — Backend#140: GitHub Secrets 목록에 `WITHDRAWN_ID_HMAC_KEY`(32바이트 이상 필수, 기본값 없음) 추가
 - `spec/data/erd.md` — Backend#140: `withdrawn_identity` 테이블(V47 마이그레이션) 추가
+- `spec/data/erd.md` — Backend#140: `setlist_track` 테이블·`setlist.attribution_url` 컬럼 삭제 반영(V48 마이그레이션, Backend#151·Data#96 후속). DDL·테이블 요약에서 제거하고 "V47 마이그레이션으로 삭제 예정" 표기 정리
 
 ## 2026-11-26
 
