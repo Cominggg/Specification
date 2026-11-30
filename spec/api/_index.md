@@ -68,7 +68,7 @@ ADMIN 전용 엔드포인트는 일반 사용자 접근 시 `403` 반환합니�
 }
 ```
 
-`USER_SUSPENDED`(403)만 예외로 `suspendedUntil`(정지 종료 시각, 오프셋 없는 KST `yyyy-MM-ddTHH:mm:ss`, 영구 정지면 `null`)·`reason`(정지 사유 코드) 필드를 더한다([auth-policy.md](../policy/auth-policy.md) "`USER_SUSPENDED` 응답 형식"). `REJOIN_RESTRICTED`(403, 정지 중 탈퇴 회원의 재가입 제한)도 `rejoinAvailableAt`(다시 가입할 수 있는 시각, 같은 형식)을 더한다("`REJOIN_RESTRICTED` 응답 형식"). 다른 에러는 위 형식을 유지한다.
+`USER_SUSPENDED`(403)는 예외로 `suspendedUntil`(정지 종료 시각, 오프셋 없는 KST `yyyy-MM-ddTHH:mm:ss`, 영구 정지면 `null`)·`reason`(정지 사유 코드) 필드를 더한다([auth-policy.md](../policy/auth-policy.md) "`USER_SUSPENDED` 응답 형식"). `REJOIN_RESTRICTED`(403, 정지 중 탈퇴 회원의 재가입 제한)도 `rejoinAvailableAt`(다시 가입할 수 있는 시각, 같은 형식)을 더한다("`REJOIN_RESTRICTED` 응답 형식"). 다른 에러는 위 형식을 유지한다.
 
 매핑되지 않은 경로는 에러 바디 없이 `404`만 반환한다(로그인 상태 기준. 비로그인이면 인증 단계에서 `401 UNAUTHORIZED`가 먼저 반환됨).
 

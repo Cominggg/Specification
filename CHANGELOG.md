@@ -8,6 +8,7 @@
 - `spec/infra/deployment.md` — Backend#140: GitHub Secrets 목록에 `WITHDRAWN_ID_HMAC_KEY`(32바이트 이상 필수, 기본값 없음) 추가
 - `spec/data/erd.md` — Backend#140: `withdrawn_identity` 테이블(V47 마이그레이션) 추가
 - `spec/data/erd.md` — Backend#140: `setlist_track` 테이블·`setlist.attribution_url` 컬럼 삭제 반영(V48 마이그레이션, Backend#151·Data#96 후속). DDL·테이블 요약에서 제거하고 "V47 마이그레이션으로 삭제 예정" 표기 정리
+- `spec/policy/auth-policy.md` — Backend#140: 정지·정지 해제·탈퇴 동시 처리 시 회원 행 락 규칙, 해시 형식(64자 16진수)·재탈퇴 시 행 누적, 정지 중 탈퇴 기록 여러 건이면 가장 늦은 만료를 안내함을 추가. "`USER_SUSPENDED`만 예외" 문구를 `REJOIN_RESTRICTED`와 맞게 정정(`spec/api/_index.md` 포함)
 
 ## 2026-11-26
 
