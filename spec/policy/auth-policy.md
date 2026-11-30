@@ -32,7 +32,7 @@
 |------|------|
 | 신규 소셜 로그인 | PENDING 역할 발급. `isNewUser=true` 로 FE 리다이렉트. |
 | 탈퇴 후 재로그인 | 종전 계정은 재활성화하지 않고 새 계정으로 가입한다(PENDING 역할 발급, `isNewUser=true` 로 FE 리다이렉트). 종전 계정의 정보는 승계되지 않는다. |
-| 정지 중 탈퇴 후 재로그인 | 보관 중인 소셜 로그인 식별자 해시와 일치하면 가입을 거부한다(재가입 제한 에러, 코드명은 BE 구현 시 확정). 아래 "회원 탈퇴 및 재가입 제한" 참고. |
+| 정지 중 탈퇴 후 재로그인 | 보관 중인 정지 중 탈퇴 기록의 소셜 로그인 식별자 해시와 일치하면 가입을 거부한다(`REJOIN_RESTRICTED`, 403, 다시 가입할 수 있는 시각 `rejoinAvailableAt` 포함). 웹·앱 Google·Kakao·Apple 공통이며 신규 계정 생성 직전에 확인한다. 아래 "회원 탈퇴 및 재가입 제한" 참고. |
 | 기존 사용자 로그인 | USER/ADMIN 역할 유지. `isNewUser=false` 로 FE 리다이렉트. |
 | 정지(SUSPENDED) 계정 로그인 시도 | 정지 종료 시각이 지났으면 로그인 시 자동 해제하고 정상 로그인한다. 정지 중이면 OAuth2 인증 단계(앱은 토큰 로그인)에서 차단, `USER_SUSPENDED` 에러 발생(정지 기간·사유 포함). 로그인 불가. |
 
@@ -86,6 +86,24 @@ PENDING 역할 사용자는 `POST /api/auth/register` (회원가입 완료) 호�
 | Apple | 탈퇴 커밋 후 Apple 토큰 revoke를 요청한다. 실패해도 탈퇴는 유지한다. |
 | 재요청 | 이미 탈퇴한 회원의 탈퇴 요청(본인·관리자)은 `USER_NOT_FOUND`(404). |
 | 남은 Access Token | 탈퇴 시 요청에 쓴 Access Token만 블랙리스트에 등록되므로 다른 기기의 Access Token은 만료(최대 30분)까지 남는다. 이 토큰으로 쓰기·수정·삭제("정지 회원 쓰기 차단"과 같은 범위, 회원가입 완료 포함)를 요청하면 `USER_NOT_FOUND`(404)로 거부해 파기한 개인정보가 다시 저장되지 않게 한다. |
-| 식별자 보관 | 별도 테이블에 provider+provider_id의 HMAC 해시, 만료 시각, 정지 중 탈퇴 여부만 저장한다(user id 미저장, 원본 미저장). |
-| 보관 기간 | 일반 탈퇴: 탈퇴일로부터 30일. 정지 중 탈퇴: 탈퇴일로부터 30일과 정지 종료일 중 늦은 날. 영구 정지 중 탈퇴: 탈퇴일로부터 1년. 만료 시 스케줄러로 지체 없이 파기한다. |
-| 보관 기간 내 재가입 | 일반 탈퇴 회원은 새 계정으로 가입할 수 있다. 정지 중 탈퇴한 회원은 가입을 거부한다. |
+| 식별자 보관 | 별도 테이블(`withdrawn_identity`)에 `provider:provider_id`의 HMAC-SHA256 해시, 만료 시각, 정지 중 탈퇴 여부만 저장한다(user id 미저장, 원본 미저장). 본인 탈퇴와 관리자 대리 탈퇴(`DELETE /api/admin/users/{id}`) 모두 같다. HMAC 키는 환경 변수 `WITHDRAWN_ID_HMAC_KEY`(32바이트 이상, 기본값 없음)로 주입하며, 키를 바꾸면 보관 중인 해시와 대조되지 않으므로 보관 기간(최대 1년) 안에는 바꾸지 않는다. |
+| 보관 기간 | 일반 탈퇴: 탈퇴일로부터 30일. 정지 중 탈퇴: 탈퇴일로부터 30일과 정지 종료일 중 늦은 날. 영구 정지 중 탈퇴: 탈퇴일로부터 1년. 정지 종료 시각이 지났지만 아직 자동 해제되지 않은 회원의 탈퇴는 일반 탈퇴로 본다. 만료된 해시는 매일 04:00(KST) 스케줄러가 삭제(hard delete)한다. |
+| 보관 기간 내 재가입 | 일반 탈퇴 회원은 새 계정으로 가입할 수 있다. 정지 중 탈퇴한 회원은 가입을 거부한다(`REJOIN_RESTRICTED`). 재가입 차단은 정지 중 탈퇴 기록만 대상으로 한다. |
+
+### `REJOIN_RESTRICTED` 응답 형식
+
+`REJOIN_RESTRICTED`(403)는 공통 에러 형식(`code`, `message`)에 아래 필드를 더한다.
+
+| 필드 | 타입 | 설명 |
+|------|------|------|
+| `rejoinAvailableAt` | String | 다시 가입할 수 있는 시각(식별자 보관 만료 시각). 오프셋 없는 KST `yyyy-MM-ddTHH:mm:ss`(`suspendedUntil`과 같은 형식). 항상 값이 있다 |
+
+```json
+{
+  "code": "REJOIN_RESTRICTED",
+  "message": "이용 정지 기간 중 탈퇴한 계정은 일정 기간 다시 가입할 수 없습니다.",
+  "rejoinAvailableAt": "2027-01-01T12:00:00"
+}
+```
+
+적용 경로: 앱 토큰 로그인(`POST /api/auth/login/{provider}/token`, Google·Kakao·Apple). 웹 OAuth2 로그인은 JSON 대신 리다이렉트 쿼리(`error=REJOIN_RESTRICTED&rejoinAvailableAt=...`)로 전달한다(`api/auth.md` `GET /api/auth/callback/{provider}` 참고).

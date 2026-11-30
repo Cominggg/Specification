@@ -59,6 +59,18 @@ Refresh Token을 HttpOnly Cookie에 설정한 뒤 아래 URL로 302 리다이렉
 
 앱(JSON 응답)은 에러 응답에 같은 이름의 `suspendedUntil`(영구 정지면 `null`)·`reason` 필드를 담는다(`policy/auth-policy.md` "`USER_SUSPENDED` 응답 형식").
 
+정지 중 탈퇴한 회원이 보관 기간 안에 다시 가입하려 하면 계정을 만들지 않고 아래 URL로 리다이렉트한다.
+
+```
+{redirectBaseUri}?error=REJOIN_RESTRICTED&rejoinAvailableAt=2027-01-01T12:00:00
+```
+
+| 쿼리 파라미터 | 타입 | 설명 |
+|--------------|------|------|
+| `rejoinAvailableAt` | String | 다시 가입할 수 있는 시각(식별자 보관 만료 시각). 오프셋 없는 KST `yyyy-MM-ddTHH:mm:ss`(`suspendedUntil`과 같은 형식). 항상 포함 |
+
+앱(JSON 응답)은 에러 응답에 같은 이름의 `rejoinAvailableAt` 필드를 담는다(`policy/auth-policy.md` "`REJOIN_RESTRICTED` 응답 형식").
+
 그 밖의 로그인 실패는 `{redirectBaseUri}?error=OAUTH2_FAILED`로 리다이렉트한다.
 
 | 쿼리 파라미터 | 타입 | 설명 |
@@ -72,7 +84,7 @@ Refresh Token을 HttpOnly Cookie에 설정한 뒤 아래 URL로 302 리다이렉
 - `isNewUser=false` → FE는 `POST /api/auth/refresh` 호출 후 홈으로 이동
 - SUSPENDED 계정 로그인 시 OAuth2 인증 단계에서 차단, `USER_SUSPENDED` 에러로 실패 핸들러 호출(위 정지 리다이렉트 형식 참고). 정지 종료 시각이 지난 계정은 이 로그인에서 자동 해제되어 정상 로그인된다
 - 탈퇴한 회원이 같은 소셜 계정으로 로그인하면 새 PENDING 계정으로 가입된다(`isNewUser=true`)
-- 정지 중 탈퇴한 회원이 보관 기간 내 로그인하면 가입 거부(재가입 제한 에러, 코드명은 BE 구현 시 확정)
+- 정지 중 탈퇴한 회원이 보관 기간 내 로그인하면 신규 계정 생성 직전에 가입을 거부하고 `REJOIN_RESTRICTED`로 실패 핸들러 호출(위 재가입 제한 리다이렉트 형식 참고). 일반 탈퇴 회원은 보관 기간 중에도 새 계정으로 가입된다
 
 ---
 
@@ -130,6 +142,7 @@ Refresh Token을 HttpOnly Cookie에 설정한 뒤 아래 URL로 302 리다이렉
 | `INVALID_INPUT` | 400 | 지원하지 않는 provider, `apple`인데 `authorizationCode` 누락, `token` 공백 |
 | `SOCIAL_TOKEN_INVALID` | 401 | 소셜 토큰 검증 실패, nonce 불일치·재사용, Apple authorizationCode와 identityToken 사용자 불일치 |
 | `USER_SUSPENDED` | 403 | 정지 중인 회원. 에러 응답에 `suspendedUntil`·`reason` 포함 ([auth-policy.md](../policy/auth-policy.md) "`USER_SUSPENDED` 응답 형식") |
+| `REJOIN_RESTRICTED` | 403 | 정지 중 탈퇴한 소셜 계정의 보관 기간 내 신규 가입 시도(Google·Kakao·Apple 공통). 에러 응답에 `rejoinAvailableAt` 포함 ([auth-policy.md](../policy/auth-policy.md) "`REJOIN_RESTRICTED` 응답 형식") |
 | `SOCIAL_PROVIDER_UNAVAILABLE` | 502 | 소셜 제공자 일시 장애 |
 
 ### 비고

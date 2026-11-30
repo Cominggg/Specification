@@ -117,6 +117,7 @@ services:
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Google OAuth |
 | `KAKAO_CLIENT_ID` / `KAKAO_CLIENT_SECRET` | Kakao OAuth |
 | `KAKAO_APP_ID` / `KAKAO_ADMIN_KEY` | Kakao 앱 로그인 토큰 검증 / 탈퇴 시 연결 끊기(Admin 키) |
+| `WITHDRAWN_ID_HMAC_KEY` | 탈퇴 회원 소셜 식별자 HMAC-SHA256 키 (32바이트 이상 필수, 기본값 없음 — 없거나 짧으면 기동 실패. `openssl rand -base64 32`로 생성, 보관 기간 최대 1년 안에는 교체 금지. `be.env`로 주입, `app.withdrawn-identity.hmac-key`) |
 | `CORS_ALLOWED_ORIGINS` | 허용 오리진 |
 | `OAUTH2_REDIRECT_BASE_URI` | OAuth2 콜백 기본 URI |
 | `DATA_PIPELINE_SECRET` | 내부 서비스 인증 |

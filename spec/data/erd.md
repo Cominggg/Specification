@@ -301,6 +301,15 @@ CREATE TABLE rating (
 );
 CREATE INDEX idx_rating_target ON rating (target_type, target_id);
 
+CREATE TABLE withdrawn_identity (
+    id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    identity_hash varchar(64) NOT NULL,         -- HMAC-SHA256('provider:provider_id') 16진수. user_id 미보관
+    suspended_withdrawal boolean NOT NULL,      -- 정지 중 탈퇴 여부 (true만 재가입 차단)
+    expires_at timestamp NOT NULL               -- 보관 만료 시각 = 재가입 가능 시각
+);
+CREATE INDEX idx_withdrawn_identity_hash ON withdrawn_identity (identity_hash);
+CREATE INDEX idx_withdrawn_identity_expires_at ON withdrawn_identity (expires_at);
+
 -- Spring Batch 메타 테이블 6개는 V36(공식 schema-postgresql.sql)로 관리, 생략
 ```
 
@@ -335,6 +344,7 @@ CREATE INDEX idx_rating_target ON rating (target_type, target_id);
 | `notice` | 공지사항 |
 | `report` | 게시글·댓글 신고 |
 | `rating` | 공연·발매 별점 (0.5 단위 numeric(2,1)) |
+| `withdrawn_identity` | 탈퇴 회원 소셜 식별자 HMAC 해시 (user와 연결 없음). 정지 중 탈퇴 재가입 제한 확인용, 만료 행은 매일 04:00 KST 삭제 |
 | `batch_*` | Spring Batch 메타 테이블 (V36) |
 
 ## 변경 이력
@@ -398,3 +408,4 @@ CREATE INDEX idx_rating_target ON rating (target_type, target_id);
 | 2026-11-07 | post.cover_concert_id 컬럼 추가 — 대표 공연 (V44 마이그레이션) |
 | 2026-11-08 | post.comment_count를 삭제되지 않은 댓글·답글 수로 재집계 (V45 마이그레이션) |
 | 2026-11-11 | notice.content text → jsonb(TipTap JSON) 변환 (V46 마이그레이션) |
+| 2026-11-30 | withdrawn_identity 테이블 추가 — 탈퇴 회원 소셜 식별자 HMAC 해시 보관 (V47 마이그레이션, Backend#140 병합 2026-12-02 이후 예정) |

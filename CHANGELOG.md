@@ -1,3 +1,13 @@
+## 2026-11-30
+
+> Backend#140(PR #155)은 미병합 상태로, BE 병합·배포는 2026-12-02(개인정보처리방침 v1.2 시행일) 이후 예정이다. Frontend#183·App#35 작업용으로 명세를 먼저 반영한다.
+
+- `spec/api/auth.md` — Backend#140: `GET /api/auth/callback/{provider}`에 재가입 제한 리다이렉트(`error=REJOIN_RESTRICTED&rejoinAvailableAt=...`, 오프셋 없는 KST) 추가, 비고의 "코드명은 BE 구현 시 확정"을 `REJOIN_RESTRICTED`로 확정. `POST /api/auth/login/{provider}/token` 에러에 `REJOIN_RESTRICTED`(403, `rejoinAvailableAt` 포함) 추가
+- `spec/policy/auth-policy.md` — Backend#140: PENDING 정책의 재가입 제한 자리표시를 `REJOIN_RESTRICTED`·`rejoinAvailableAt`으로 확정, "`REJOIN_RESTRICTED` 응답 형식" 섹션 신설. 식별자 보관에 `provider:provider_id` HMAC-SHA256·`withdrawn_identity` 테이블·관리자 대리 탈퇴 동일 적용·`WITHDRAWN_ID_HMAC_KEY` 명시, 보관 기간에 정지 기간 경과·미해제 회원은 일반 탈퇴 취급과 매일 04:00 KST 만료 해시 삭제 추가, 재가입 차단은 정지 중 탈퇴 기록만 대상임을 명시
+- `spec/api/_index.md` — Backend#140: 에러 응답 예외 필드에 `REJOIN_RESTRICTED`의 `rejoinAvailableAt` 추가, 공통 403 행에 `REJOIN_RESTRICTED` 추가
+- `spec/infra/deployment.md` — Backend#140: GitHub Secrets 목록에 `WITHDRAWN_ID_HMAC_KEY`(32바이트 이상 필수, 기본값 없음) 추가
+- `spec/data/erd.md` — Backend#140: `withdrawn_identity` 테이블(V47 마이그레이션) 추가
+
 ## 2026-11-26
 
 - `spec/api/app.md` — App#35: 비고에 앱 동작 추가 — 시작 시 1회 조회, 조회 실패 시 업데이트를 요구하지 않고 계속 사용
