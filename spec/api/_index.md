@@ -102,6 +102,7 @@ ADMIN 전용 엔드포인트는 일반 사용자 접근 시 `403` 반환합니�
 | 마이페이지·문의 | [my.md](my.md) |
 | 게시판 | [posts.md](posts.md) |
 | 앱 | [app.md](app.md) |
+| 이미지 업로드 | [uploads.md](uploads.md) |
 | 관리자 | [admin.md](admin.md) |
 | Data 파이프라인 연동 | [pipeline.md](pipeline.md) |
 
@@ -207,6 +208,12 @@ ADMIN 전용 엔드포인트는 일반 사용자 접근 시 `403` 반환합니�
 | 메서드 | 엔드포인트 | 인증 |
 |--------|------------|------|
 | GET | `/api/app/version` | 불필요 |
+
+### 이미지 업로드
+| 메서드 | 엔드포인트 | 인증 |
+|--------|------------|------|
+| POST | `/api/uploads` | 필요 (`CONCERT_POSTER`·`NOTICE`는 ADMIN) |
+| POST | `/api/uploads/{uploadId}/complete` | 필요 |
 
 ### 관리자 (ROLE_ADMIN)
 | 메서드 | 엔드포인트 | 인증 |

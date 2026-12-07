@@ -21,6 +21,7 @@ Jpop 아티스트 내한 공연 정보 통합 웹 플랫폼 **Coming**의 기획
 | spec/policy/auth-policy.md | 인증 및 토큰 정책 |
 | spec/policy/ux-policy.md | 에러 처리·UX 정책 |
 | spec/policy/constraints.md | 제약 사항 및 리스크 |
+| spec/policy/image-policy.md | 이미지 저장·업로드·사용·파기 정책 (Cloudflare R2) |
 | spec/data/erd.md | 데이터베이스 구조 (ERD) |
 | spec/data/pipeline.md | 데이터 수집 파이프라인 명세 |
 | spec/admin/features.md | 관리자 기능 명세 (ADM-xx) |

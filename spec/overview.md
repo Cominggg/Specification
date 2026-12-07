@@ -22,7 +22,7 @@
 | 데이터 수집 | Python (별도 레포지토리) — APScheduler 기반 스케줄링 |
 | 인증 | OAuth 2.0 (Google / Kakao) + JWT (Access / Refresh Token) |
 | 외부 API | KOPIS OpenAPI, MusicBrainz API, setlist.fm API |
-| 이미지 CDN | 미정 (S3 + CloudFront 또는 외부 CDN 검토 중) |
+| 이미지 스토리지·CDN | Cloudflare R2 + 자체 도메인 `img.comingg.com` (Cloudflare 캐시). 클라이언트 presigned 직접 업로드 — [image-policy.md](policy/image-policy.md) |
 
 ## 우선순위 기준
 

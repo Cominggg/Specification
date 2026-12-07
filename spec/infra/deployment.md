@@ -122,3 +122,7 @@ services:
 | `OAUTH2_REDIRECT_BASE_URI` | OAuth2 콜백 기본 URI |
 | `DATA_PIPELINE_SECRET` | 내부 서비스 인증 |
 | `SETLISTFM_API_KEY` | setlist.fm API 키 — BE 셋리스트 실시간 조회용 (`be.env`로 주입, `setlist-fm.api-key`) |
+| `R2_ACCOUNT_ID` | Cloudflare 계정 ID — R2 S3 호환 엔드포인트 `https://{id}.r2.cloudflarestorage.com` 구성 (`be.env`) |
+| `R2_ACCESS_KEY_ID` / `R2_SECRET_ACCESS_KEY` | BE 전용 R2 API 토큰 (버킷 `coming-images` Object Read & Write). Data는 별도 토큰 사용 (`be.env`) |
+| `R2_BUCKET` | 버킷 이름 `coming-images` (`be.env`) |
+| `IMAGE_PUBLIC_BASE_URL` | 공개 이미지 도메인 `https://img.comingg.com` — `complete` 응답 URL과 도메인 API의 URL 검증 기준 (`be.env`) |

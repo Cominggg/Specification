@@ -300,6 +300,21 @@ CREATE TABLE withdrawn_identity (
 CREATE INDEX idx_withdrawn_identity_hash ON withdrawn_identity (identity_hash);
 CREATE INDEX idx_withdrawn_identity_expires_at ON withdrawn_identity (expires_at);
 
+CREATE TABLE image_upload (
+    id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    user_id bigint NOT NULL,                    -- 업로드한 회원 (논리 참조)
+    purpose varchar(20) NOT NULL,               -- PROFILE / POST / NOTICE / CONCERT_POSTER
+    object_key varchar(255) NOT NULL UNIQUE,    -- R2 객체 키 (예: posts/2026/12/{UUID}.webp)
+    content_type varchar(20) NOT NULL,          -- image/jpeg / image/png / image/webp
+    size_bytes bigint,                          -- complete 시 확인한 크기 (메타데이터 제거 후)
+    status varchar(20) NOT NULL,                -- PENDING / COMPLETED / ATTACHED / DELETING
+    created_at timestamp NOT NULL,
+    completed_at timestamp,
+    attached_at timestamp
+);
+CREATE INDEX idx_image_upload_status_created_at ON image_upload (status, created_at);
+CREATE INDEX idx_image_upload_user_created_at ON image_upload (user_id, created_at);
+
 -- Spring Batch 메타 테이블 6개는 V36(공식 schema-postgresql.sql)로 관리, 생략
 ```
 
@@ -334,6 +349,7 @@ CREATE INDEX idx_withdrawn_identity_expires_at ON withdrawn_identity (expires_at
 | `report` | 게시글·댓글 신고 |
 | `rating` | 공연·발매 별점 (0.5 단위 numeric(2,1)) |
 | `withdrawn_identity` | 탈퇴 회원 소셜 식별자 HMAC 해시 (user와 연결 없음). 정지 중 탈퇴 재가입 제한 확인용, 만료 행은 매일 04:00 KST 삭제 |
+| `image_upload` | R2 이미지 업로드 기록. 24시간 안에 도메인에 연결(`ATTACHED`)되지 않으면 매시 정리 배치가 객체와 함께 삭제 ([image-policy.md](../policy/image-policy.md)) |
 | `batch_*` | Spring Batch 메타 테이블 (V36) |
 
 ## 변경 이력
@@ -399,3 +415,4 @@ CREATE INDEX idx_withdrawn_identity_expires_at ON withdrawn_identity (expires_at
 | 2026-11-11 | notice.content text → jsonb(TipTap JSON) 변환 (V46 마이그레이션) |
 | 2026-11-30 | withdrawn_identity 테이블 추가 — 탈퇴 회원 소셜 식별자 HMAC 해시 보관 (V47 마이그레이션, Backend#140 병합 2026-12-02 이후 예정) |
 | 2026-11-30 | setlist_track 테이블·setlist.attribution_url 컬럼 삭제 — setlist.fm 데이터 사본 미보관(Backend#151·Data#96 후속) (V48 마이그레이션, Backend#140) |
+| 2026-12-07 | image_upload 테이블 추가 — R2 이미지 업로드 기록·미연결 업로드 정리 (V49 마이그레이션, Backend#{a}) |

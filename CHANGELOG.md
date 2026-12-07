@@ -1,3 +1,19 @@
+## 2026-12-07
+
+> 이미지 스토리지 도입 Run 1(기반) 계약. 결정 기록 Specification#5, 구현 Backend#158·Frontend#193. 구현 전 계약을 먼저 반영한다. 개인정보처리방침·이용약관 v1.3은 2026-12-10 공지, 2027-01-09 시행 예정.
+
+- `spec/api/uploads.md` — 신규. `POST /api/uploads`(presigned PUT URL 발급, `purpose` PROFILE·POST·NOTICE·CONCERT_POSTER, 10분 유효), `POST /api/uploads/{uploadId}/complete`(시그니처 확인·메타데이터 제거·공개 URL 반환, 멱등). 오류 코드 `UPLOAD_CONTENT_TYPE_NOT_ALLOWED`·`UPLOAD_SIZE_EXCEEDED`(400), `UPLOAD_NOT_FOUND`(404), `UPLOAD_OBJECT_MISSING`(400), `UPLOAD_LIMIT_EXCEEDED`(429, 회원별 24시간 100건)
+- `spec/policy/image-policy.md` — 신규. R2 버킷·`img.comingg.com`, 객체 키 규칙, 제한값(jpg·png·webp, 회원 2MB·원본 20MB 클라이언트 거부, 관리자 10MB, 프로필 512×512, 게시글 10장·업로드 1건은 1개 글에만), 메타데이터 제거, 수명 주기(PENDING→COMPLETED→ATTACHED→DELETING, 미연결 24시간·매시 정리 배치 500건), 파기 시점, 공연 포스터 사용 기준, Spotify 이미지 제외
+- `spec/api/_index.md` — 도메인 문서에 `uploads.md`, 전체 엔드포인트 목록에 업로드 API 2개 추가
+- `spec/data/erd.md` — `image_upload` 테이블(V49 마이그레이션) 추가
+- `spec/infra/architecture.md` — "이미지 스토리지 — Cloudflare R2" 절 추가(버킷·자체 도메인·CORS·BE/Data 토큰 분리·위치 힌트 `apac`)
+- `spec/infra/deployment.md` — GitHub Secrets에 `R2_ACCOUNT_ID`·`R2_ACCESS_KEY_ID`·`R2_SECRET_ACCESS_KEY`·`R2_BUCKET`·`IMAGE_PUBLIC_BASE_URL` 추가
+- `spec/overview.md` — 이미지 CDN "미정"을 Cloudflare R2 + `img.comingg.com`으로 확정
+- `spec/policy/ux-policy.md` — 이미지 처리 정책 표를 실제 동작 기준으로 정정(없는 placeholder 파일 경로 제거, 아티스트 이미지 출처 Spotify, 프로필 이미지 CDN 문구를 Run 2 도입으로), `image-policy.md` 링크
+- `spec/legal/privacy-policy.md` — v1.3 개정안(2026-12-10 공지, 2027-01-09 시행). 제1조 선택 항목 프로필 사진·게시글 첨부 사진·메타데이터 삭제·프로필 사진 공개, 제3조 탈퇴 시 프로필 사진 파기·미연결 사진 24시간 삭제, 제5조 Cloudflare, Inc. 처리 위탁과 국외 이전(사진 파일 저장·전송)
+- `spec/legal/terms-of-service.md` — v1.3 개정안(같은 일정). 제2조 게시물에 첨부 사진 포함·"프로필 사진" 정의, 제6조 프로필 사진 금지 행위와 권리 침해 사진 금지(6호 신설, 이후 호 번호 한 칸씩 밀림), 제8조 제5항 프로필 사진 준용·탈퇴 시 삭제
+- `CLAUDE.md` — 명세 파일 구성에 `spec/policy/image-policy.md` 추가
+
 ## 2026-11-30
 
 > Backend#140(PR #155)은 미병합 상태로, BE 병합·배포는 2026-12-02(개인정보처리방침 v1.2 시행일) 이후 예정이다. Frontend#183·App#35 작업용으로 명세를 먼저 반영한다.
