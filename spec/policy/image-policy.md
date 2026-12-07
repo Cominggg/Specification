@@ -89,5 +89,8 @@ PENDING ──(PUT + complete)──▶ COMPLETED ──(도메인 연결)──
 
 ## 운영
 
-- R2 사용량 알림: 저장 용량 8GB(무료 한도 10GB의 80%)에서 Cloudflare 알림.
-- 개발 버킷 `coming-images-dev`는 운영과 같은 규칙을 쓴다. 로컬 자격 증명은 gitignore된 설정 파일(`application-local.yaml`)에만 둔다.
+- R2 사용량 알림 (Cloudflare Alerts, 이메일)
+  - Usage Based Billing: R2 저장 용량 8GB(무료 한도 10GB의 80%)
+  - Billing budget alert: 청구 금액 $1. 무료 한도 안에서는 청구액이 $0이므로 이 알림은 무료 한도(저장 용량·Class A·Class B)를 넘었다는 뜻이다
+- 개발 버킷 `coming-images-dev`는 운영과 같은 규칙을 쓴다. 공개 주소는 r2.dev 개발 URL이라 WAF가 적용되지 않아 `incoming/` 객체도 공개로 읽힌다. 시험 데이터만 올린다
+- 로컬 자격 증명(dev 버킷 전용 토큰)은 gitignore된 로컬 설정(`.env` 또는 `application-local.yaml`)에만 둔다. 운영 값은 GitHub Secrets([deployment.md](../infra/deployment.md))

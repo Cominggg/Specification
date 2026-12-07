@@ -117,5 +117,6 @@
 | CORS | PUT 허용 출처: `https://www.comingg.com`, 로컬 개발 출처. 허용 헤더 `Content-Type` |
 | 캐시 | `img.comingg.com` 캐시 규칙으로 장기 캐시 (객체 키가 UUID라 내용 불변) |
 | 접근 차단 | `img.comingg.com`의 `/incoming/*`는 Cloudflare WAF 사용자 정의 규칙으로 차단(403). 스테이징 객체는 검증 전 원본이라 공개하지 않는다 |
+| AI 크롤러 | `comingg.com` 영역의 AI Crawler and Agent access policies: Training `Disallow` + Bot Preference Sync(학습 전용 크롤러는 앞단 차단·robots.txt 거부, Googlebot 등 검색 겸용 크롤러는 허용), Search·Agent `Allow`. Training을 `Block`으로 두면 Googlebot까지 막혀 검색 노출이 사라지므로 쓰지 않는다 |
 
 규칙·제한값·수명 주기는 [image-policy.md](../policy/image-policy.md).
