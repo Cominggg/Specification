@@ -415,4 +415,4 @@ CREATE INDEX idx_image_upload_user_created_at ON image_upload (user_id, created_
 | 2026-11-11 | notice.content text → jsonb(TipTap JSON) 변환 (V46 마이그레이션) |
 | 2026-11-30 | withdrawn_identity 테이블 추가 — 탈퇴 회원 소셜 식별자 HMAC 해시 보관 (V47 마이그레이션, Backend#140 병합 2026-12-02 이후 예정) |
 | 2026-11-30 | setlist_track 테이블·setlist.attribution_url 컬럼 삭제 — setlist.fm 데이터 사본 미보관(Backend#151·Data#96 후속) (V48 마이그레이션, Backend#140) |
-| 2026-12-07 | image_upload 테이블 추가 — R2 이미지 업로드 기록·미연결 업로드 정리 (V49 마이그레이션, Backend#{a}) |
+| 2026-12-07 | image_upload 테이블 추가 — R2 이미지 업로드 기록·미연결 업로드 정리 (V49 마이그레이션, Backend#158) |
