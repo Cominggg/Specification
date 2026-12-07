@@ -107,7 +107,7 @@ run_setlist_collect() -> None
 run_poster_migrate(limit: int | None = None) -> None
 ```
 
-`poster_url`이 있고 `IMAGE_PUBLIC_BASE_URL`로 시작하지 않는 공연(숨김 `PENDING`·`EXCLUDED` 포함)을 `id` 오름차순으로 골라 [pipeline.md](pipeline.md) "포스터 R2 이전" 규칙대로 복사한다. 건별 예외는 `logger.warning`으로 흡수하고 다음 건으로 넘어간다. 마지막에 처리·성공·실패·건너뜀 수를 로그로 남긴다. 스케줄 실행은 `limit=None`(전체), 백필은 CLI `migrate-posters`로 같은 함수를 부른다.
+`poster_url`이 비어 있지 않고 `IMAGE_PUBLIC_BASE_URL`로 시작하지 않는 공연(숨김 `PENDING`·`EXCLUDED` 포함)을 `id` 오름차순으로 골라 [pipeline.md](pipeline.md) "포스터 R2 이전" 규칙대로 복사한다. 건별 예외는 `logger.warning`으로 흡수하고 다음 건으로 넘어간다. 마지막에 처리·성공·실패·건너뜀 수를 로그로 남긴다. 스케줄 실행은 `limit=None`(전체), 백필은 CLI `migrate-posters`로 같은 함수를 부른다.
 
 ## 어드민 연동 내부 API (`api.py`)
 
