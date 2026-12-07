@@ -1,6 +1,6 @@
 ## 2026-12-07
 
-> 이미지 스토리지 도입 Run 1(기반) 계약. 결정 기록 Specification#5, 구현 Backend#158·Frontend#193. 구현 전 계약을 먼저 반영한다. 개인정보처리방침·이용약관 v1.3은 2026-12-10 공지, 2027-01-09 시행 예정.
+> 이미지 스토리지 도입 Run 1(기반) 계약. 결정 기록 Specification#5, 구현 Backend#158·Frontend#193. 구현 전 계약을 먼저 반영한다. 개인정보처리방침·이용약관 v1.3은 2026-12-07 공지, 2027-01-09 시행 예정.
 
 - `spec/api/uploads.md` — 신규. `POST /api/uploads`(presigned PUT URL 발급, `purpose` PROFILE·POST·NOTICE·CONCERT_POSTER, 10분 유효), `POST /api/uploads/{uploadId}/complete`(시그니처 확인·메타데이터 제거·공개 URL 반환, 멱등). 오류 코드 `UPLOAD_CONTENT_TYPE_NOT_ALLOWED`·`UPLOAD_SIZE_EXCEEDED`(400), `UPLOAD_NOT_FOUND`(404), `UPLOAD_OBJECT_MISSING`(400), `UPLOAD_LIMIT_EXCEEDED`(429, 회원별 24시간 100건)
 - `spec/policy/image-policy.md` — 신규. R2 버킷·`img.comingg.com`, 객체 키 규칙, 제한값(jpg·png·webp, 회원 2MB·원본 20MB 클라이언트 거부, 관리자 10MB, 프로필 512×512, 게시글 10장·업로드 1건은 1개 글에만), 메타데이터 제거, 수명 주기(PENDING→COMPLETED→ATTACHED→DELETING, 미연결 24시간·매시 정리 배치 500건), 파기 시점, 공연 포스터 사용 기준, Spotify 이미지 제외
@@ -17,6 +17,7 @@
 - `spec/infra/architecture.md`·`spec/policy/image-policy.md` — Backend#158 재리뷰 반영: 공개 도메인 `img.comingg.com`의 `/incoming/*`를 Cloudflare WAF로 차단(검증 전 원본 비공개)
 - `spec/legal/privacy-policy.md`·`spec/legal/terms-of-service.md` — 회원 차단 문구 누락 보정. Frontend bd4bf1e(2026-11-27)로 웹 v1.2 본문에만 들어간 문장을 명세(v1.3)에 반영: 약관 제9조 제5항(회원 차단)·제10조 제2항 차단 목록, 방침 제1조 생성 정보·처리 문장의 차단, 제3조 즉시 파기 항목의 차단 목록 (Frontend#193 작업 중 발견)
 - `spec/policy/image-policy.md`·`spec/infra/architecture.md` — Run 1 R2 실연동 확인(Backend#158, dev 버킷) 후 운영 설정 확정: 사용량 알림을 Usage Based Billing(저장 용량 8GB)과 Billing budget alert($1) 두 가지로 명시, 개발 버킷 r2.dev 주소는 `incoming/`이 공개됨을 명시, 로컬 자격 증명 위치에 `.env` 추가, AI 크롤러 정책(Training `Disallow` + Bot Preference Sync, Search·Agent `Allow`) 추가
+- `spec/legal/privacy-policy.md`·`spec/legal/terms-of-service.md` — v1.3 공지일을 2026-12-10에서 2026-12-07로 앞당김(부칙 날짜·문구). 시행일 2027-01-09는 유지(공지 후 30일 이상). 고지는 이메일(`POST /api/admin/policies`)로 한다
 
 ## 2026-11-30
 
