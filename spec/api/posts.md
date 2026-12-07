@@ -110,6 +110,7 @@
 | `INVALID_INPUT` | 400 | `category`·`title`·`content` 누락, `category` 허용 밖 값, `title` 공백 또는 255자 초과 등 필드 검증 실패 |
 | `CONTENT_INVALID_FORMAT` | 400 | `content`가 본문 스키마 위반(허용 밖 노드·마크, 언급 카드 attrs 위반, 고유 언급 카드 10개 초과 등. [post-content.md](../client/post-content.md) "허용 밖 내용 처리") |
 | `CONTENT_TOO_LONG` | 400 | `content`에서 추출한 본문 텍스트가 10000자 초과, 또는 `content` JSON 자체가 50000자 초과 (글자 수 계산식은 [post-content.md](../client/post-content.md) "길이 제한") |
+| `CONTENT_IMAGE_INVALID` | 400 | 본문 사진(`image.src`)이 쓸 수 없는 업로드 ([post-content.md](../client/post-content.md) "사진") |
 | `POST_CONCERT_TAG_HIDDEN` | 400 | 본문 공연 카드에 숨김 상태(`EXCLUDED`·`PENDING`) 공연이 포함됨 |
 | `POST_COVER_CONCERT_NOT_TAGGED` | 400 | `coverConcertId`가 본문 공연 카드에 없음 |
 | `USER_SUSPENDED` | 403 | 정지 중인 회원. 에러 응답에 `suspendedUntil`·`reason` 포함 ([auth-policy.md](../policy/auth-policy.md) "`USER_SUSPENDED` 응답 형식") |
@@ -118,9 +119,10 @@
 
 - BE가 본문의 언급 카드를 처음 나온 순서대로, 같은 (`entityType`, `entityId`)는 하나로 묶어 게시글 태그로 저장합니다. 요청 본문에 `entityTags`를 보내도 무시합니다.
 - 숨김 상태(`EXCLUDED`·`PENDING`) 공연은 태그할 수 없습니다. 그 밖에 카드가 가리키는 엔티티의 실존 여부는 검증하지 않으며, 존재하지 않는 엔티티 태그는 조회 시점에 응답에서 빠집니다.
-- 검사 순서는 본문 스키마(`CONTENT_INVALID_FORMAT`) → 길이(`CONTENT_TOO_LONG`) → 고유 언급 카드 10개 초과(`CONTENT_INVALID_FORMAT`) → 숨김 공연 → 대표 공연입니다. 숨김 공연과 대표 공연이 둘 다 해당하면 `POST_CONCERT_TAG_HIDDEN`을 반환합니다.
+- 검사 순서는 본문 스키마(`CONTENT_INVALID_FORMAT`) → 길이(`CONTENT_TOO_LONG`) → 고유 언급 카드 10개 초과·사진 10장 초과(`CONTENT_INVALID_FORMAT`) → 사진 업로드(`CONTENT_IMAGE_INVALID`) → 숨김 공연 → 대표 공연입니다. 숨김 공연과 대표 공연이 둘 다 해당하면 `POST_CONCERT_TAG_HIDDEN`을 반환합니다.
 - BE가 `content`에서 텍스트 노드만 추출해 검색 전용 `content_text` 컬럼을 서버 측에서 생성합니다. FE가 별도로 평문을 보낼 필요는 없습니다.
 - 본문 텍스트 길이(10000자)와 별개로 `content` JSON 자체의 길이(50000자)도 제한합니다 — 구조만 방대한 JSON으로 텍스트 길이 제한을 우회하는 것을 막기 위함입니다.
+- 본문 사진의 업로드는 저장과 같은 트랜잭션에서 이 게시글에 연결(`ATTACHED`)됩니다. 같은 업로드를 동시에 두 글에 넣는 요청은 하나만 성공합니다.
 
 ---
 
@@ -144,6 +146,7 @@
 |------|------|------|
 | `id` | Long | 게시글 ID |
 | `authorNickname` | String? | 작성자 닉네임 (탈퇴 회원이면 `null`) |
+| `authorProfileImageUrl` | String? | 작성자 프로필 사진 URL. 사진이 없거나 탈퇴 회원이면 `null` |
 | `category` | String | `REVIEW` \| `INFO` \| `FREE` |
 | `title` | String | 제목 |
 | `content` | Object | Tiptap 에디터 JSON. 숨김·존재하지 않는 공연 멘션 노드는 빠진 상태로 응답 (아래 비고 참고) |
@@ -172,6 +175,7 @@
 {
   "id": 10,
   "authorNickname": "moonlit_haze",
+  "authorProfileImageUrl": null,
   "category": "REVIEW",
   "title": "요네즈 켄시 내한 첫 공연, 앙코르만 3번",
   "content": { "type": "doc", "content": [] },
@@ -197,7 +201,7 @@
 
 ### 비고
 
-- 본문의 공연 멘션 노드(`type`이 `entityMentionCard`·`entityMentionChip`이고 `attrs.entityType`이 `CONCERT`인 노드) 중 숨김 상태(`EXCLUDED`·`PENDING`)이거나 존재하지 않는 공연, `attrs.entityId`가 정수가 아닌 노드는 응답 `content`에서 뺍니다. DB에 저장된 본문은 바꾸지 않습니다. 멘션 노드 `attrs`에는 작성 시점의 제목·포스터가 저장돼 있어 공연이 숨겨져도 본문에 그대로 남기 때문입니다.
+- 본문의 공연 멘션 노드(`type`이 `entityMentionCard`이고 `attrs.entityType`이 `CONCERT`인 노드) 중 숨김 상태(`EXCLUDED`·`PENDING`)이거나 존재하지 않는 공연, `attrs.entityId`가 정수가 아닌 노드는 응답 `content`에서 뺍니다. DB에 저장된 본문은 바꾸지 않습니다. 멘션 노드 `attrs`에는 작성 시점의 제목·포스터가 저장돼 있어 공연이 숨겨져도 본문에 그대로 남기 때문입니다.
 - `coverConcertId`도 DB 값은 그대로 두고, 대표 공연이 응답 `entityTags`에 남아 있을 때만 내려줍니다. 공연이 다시 공개되면 대표 공연도 다시 노출됩니다.
 
 ---
@@ -224,6 +228,7 @@
 |------|------|------|
 | `id` | Long | 게시글 ID |
 | `authorNickname` | String? | 작성자 닉네임 (탈퇴 회원이면 `null`) |
+| `authorProfileImageUrl` | String? | 작성자 프로필 사진 URL. 사진이 없거나 탈퇴 회원이면 `null` |
 | `category` | String | `REVIEW` \| `INFO` \| `FREE` |
 | `title` | String | 제목 |
 | `entityTags` | Object[] | 멘션 엔티티 목록 (`EntityTag`, 위 상세 API 참고). 본문에 카드가 처음 나온 순서. 삭제된 엔티티와 숨김 상태 공연은 제외 |
@@ -238,6 +243,7 @@
     {
       "id": 10,
       "authorNickname": "moonlit_haze",
+      "authorProfileImageUrl": "https://img.comingg.com/profiles/2026/12/7c1e....webp",
       "category": "REVIEW",
       "title": "요네즈 켄시 내한 첫 공연, 앙코르만 3번",
       "entityTags": [ { "entityType": "CONCERT", "entityId": 1, "title": "요네즈 켄시 KOREA LIVE 2026", "subtitle": null, "thumbnailUrl": null, "releaseGroupId": null } ],
@@ -274,7 +280,7 @@
 
 ```json
 [
-  { "id": 10, "authorNickname": "moonlit_haze", "category": "REVIEW", "title": "요네즈 켄시 내한 첫 공연", "entityTags": [], "coverConcertId": null, "recommendCount": 128, "viewCount": 3204, "createdAt": "2026-09-08T10:00:00" }
+  { "id": 10, "authorNickname": "moonlit_haze", "authorProfileImageUrl": null, "category": "REVIEW", "title": "요네즈 켄시 내한 첫 공연", "entityTags": [], "coverConcertId": null, "recommendCount": 128, "viewCount": 3204, "createdAt": "2026-09-08T10:00:00" }
 ]
 ```
 
@@ -370,6 +376,7 @@
 | `INVALID_INPUT` | 400 | `category` 허용 밖 값, `title`이 공백뿐이거나 255자 초과 등 필드 검증 실패 |
 | `CONTENT_INVALID_FORMAT` | 400 | `content` 변경 시 본문 스키마 위반 (POST와 같은 기준) |
 | `CONTENT_TOO_LONG` | 400 | `content` 변경 시 본문 텍스트 10000자 초과 또는 `content` JSON 50000자 초과 (글자 수 계산식은 [post-content.md](../client/post-content.md) "길이 제한") |
+| `CONTENT_IMAGE_INVALID` | 400 | `content` 변경 시 본문 사진이 쓸 수 없는 업로드 (POST와 같은 기준. 이미 이 글에 연결된 사진은 통과) |
 | `POST_CONCERT_TAG_HIDDEN` | 400 | 새로 추가한 공연 카드 또는 `coverConcertId`로 지정한 공연이 숨김 상태(`EXCLUDED`·`PENDING`) |
 | `POST_COVER_CONCERT_NOT_TAGGED` | 400 | `coverConcertId`가 최종 태그의 `CONCERT` 태그에 없음 |
 | `USER_SUSPENDED` | 403 | 정지 중인 회원. 에러 응답에 `suspendedUntil`·`reason` 포함 ([auth-policy.md](../policy/auth-policy.md) "`USER_SUSPENDED` 응답 형식") |
@@ -379,6 +386,7 @@
 - 태그는 `content`와 함께만 바뀝니다. 요청 본문에 `entityTags`를 보내도 무시합니다.
 - 숨김 공연 검사는 새로 추가한 공연 카드(기존에 저장되지 않은 것)와 `coverConcertId`로 지정한 공연에만 적용합니다. 이미 저장돼 있던 공연 태그는 그 사이 공연이 숨겨졌어도 본문에 남겨 다시 보내면 통과합니다(수정 화면이 같은 본문을 다시 보내기 때문).
 - `coverConcertId`를 생략·`null`로 보내면 기존 대표 공연을 유지합니다. 단, `content` 수정으로 기존 대표 공연 카드가 본문에서 빠지면 대표 공연을 비웁니다. `null`을 보내는 것만으로는 대표 공연을 해제할 수 없습니다.
+- `content`를 보내면 새 본문에 없는 기존 사진은 커밋 직후 삭제하고, 새로 넣은 사진은 이 글에 연결합니다 ([image-policy.md](../policy/image-policy.md) "파기").
 
 ---
 
@@ -405,6 +413,7 @@
 ### 비고
 
 - 연관된 `entityTags`·추천 레코드·댓글·댓글 좋아요가 모두 함께 물리 삭제됩니다. 게시글이 사라지면 그 밑의 댓글·좋아요·추천은 다시 보여줄 곳이 없기 때문입니다.
+- 본문 사진은 커밋 직후 R2 객체와 업로드 기록을 삭제합니다. 관리자 삭제(신고 처리 등)도 같습니다.
 
 ---
 
@@ -561,6 +570,7 @@
 |------|------|------|
 | `id` | Long | 댓글 ID |
 | `authorNickname` | String? | 작성자 닉네임. `null`이면 탈퇴 회원("탈퇴 회원"으로 표시). 삭제된 댓글이어도 닉네임 자체는 계속 노출됩니다. 삭제 여부 판단에는 쓰지 않고 `isDeleted`를 사용합니다 |
+| `authorProfileImageUrl` | String? | 작성자 프로필 사진 URL. 사진이 없거나 탈퇴 회원이면 `null`. 삭제된 댓글이어도 닉네임처럼 그대로 노출 |
 | `isDeleted` | Boolean | 삭제된 댓글 여부 |
 | `isAuthor` | Boolean | 현재 사용자가 작성자 본인인지 여부. 비인증 시, 또는 삭제된 댓글이면 항상 `false` |
 | `isPostAuthor` | Boolean | 댓글 작성자가 게시글 작성자와 같은 회원인지 여부(글쓴이 표시용, 현재 사용자와 무관). 삭제된 댓글이면 항상 `false` |
@@ -576,6 +586,7 @@
     {
       "id": 101,
       "authorNickname": "민트초코최고",
+      "authorProfileImageUrl": null,
       "isAuthor": false,
       "isPostAuthor": false,
       "isDeleted": false,
@@ -587,6 +598,7 @@
         {
           "id": 108,
           "authorNickname": "요네즈러버",
+          "authorProfileImageUrl": "https://img.comingg.com/profiles/2026/12/a91d....webp",
           "isAuthor": true,
           "isPostAuthor": true,
           "isDeleted": false,

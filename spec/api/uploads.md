@@ -9,7 +9,7 @@
 클라이언트 ── 도메인 API(프로필·게시글·공연 등)에 공개 URL 전달 ──▶ BE (ATTACHED)
 ```
 
-- 업로드한 이미지를 도메인에 연결하는 방식(프로필·게시글 본문·공지·공연 포스터)은 각 도메인 문서에 정의한다. 연결되지 않은 업로드는 24시간 뒤 삭제된다.
+- 업로드한 이미지를 도메인에 연결하는 방식(프로필·게시글 본문·공지·공연 포스터)은 [image-policy.md](../policy/image-policy.md) "연결 규칙"과 각 도메인 문서(`auth.md` 프로필 사진, `post-content.md` 사진, `admin.md` 포스터 URL 규칙)에 정의한다. 연결되지 않은 업로드는 24시간 뒤 삭제된다.
 - Data 파이프라인이 수집한 공연 포스터는 이 API를 거치지 않고 Data가 R2에 직접 저장한다 ([pipeline.md](../data/pipeline.md)).
 
 ---
@@ -58,6 +58,7 @@
 | `UPLOAD_CONTENT_TYPE_NOT_ALLOWED` | 400 | `contentType`이 허용 형식이 아님 |
 | `UPLOAD_SIZE_EXCEEDED` | 400 | `size`가 `purpose`별 상한 초과 |
 | `FORBIDDEN` | 403 | ADMIN 전용 `purpose`를 일반 회원이 요청 |
+| `UPLOAD_NOT_OPEN` | 403 | 공개 시각(`IMAGE_USER_UPLOAD_OPEN_AT`, 기본 2027-01-09 00:00 KST) 전에 `PROFILE`·`POST`를 요청 ([image-policy.md](../policy/image-policy.md) "공개 순서") |
 | `USER_SUSPENDED` | 403 | 정지 회원 |
 | `UPLOAD_LIMIT_EXCEEDED` | 429 | 회원별 발급 한도 초과 (최근 24시간 100건) |
 

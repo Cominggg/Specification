@@ -202,8 +202,8 @@
 | `startDate` | String | Y | 시작일 (`YYYY-MM-DD`) |
 | `endDate` | String | Y | 종료일 (`YYYY-MM-DD`) |
 | `venueName` | String | Y | 공연장명 (공백 불가) |
-| `posterUrl` | String | N | 포스터 이미지 URL |
-| `imageUrls` | String[] | N | 상세 이미지 URL 목록 (배열 순서대로 저장) |
+| `posterUrl` | String | N | 포스터 이미지 URL. `purpose=CONCERT_POSTER` 업로드의 `complete` 응답 `url`만 받는다 (아래 "포스터 URL 규칙") |
+| `imageUrls` | String[] | N | **deprecated.** 보내도 무시한다 (공연 상세 이미지 기능 제거, Specification#5) |
 | `price` | String | N | 가격 정보 |
 | `ticketOpenAt` | String | N | 티켓 오픈 일시 (`yyyy-MM-ddTHH:mm:ss`) |
 | `bookingLinks` | Object[] | N | 예매처 링크 목록 |
@@ -223,7 +223,20 @@
 | 코드 | 상태 코드 | 설명 |
 |------|-----------|------|
 | `INVALID_INPUT` | 400 | 필수 필드 누락·공백, `bookingLinks[]`의 `name`·`url` 공백 |
+| `CONCERT_POSTER_INVALID` | 400 | `posterUrl`이 쓸 수 없는 값 (아래 "포스터 URL 규칙") |
 | `CONCERT_ALREADY_EXISTS` | 409 | `title`·`startDate`·`endDate`가 모두 같은 공연이 이미 있음 |
+
+### 포스터 URL 규칙
+
+`POST /api/admin/concerts`·`PUT /api/admin/concerts/{id}`의 `posterUrl`에 공통으로 적용한다.
+
+| 보낸 값 | 처리 |
+|------|------|
+| 생략·`null` | 등록: 포스터 없음. 수정: 기존 값 유지 |
+| `""` (빈 문자열) | 수정에서만: 포스터 삭제. 이전 포스터 객체는 커밋 직후 삭제 (권리자 삭제 요청 대응) |
+| 현재 저장된 값과 같은 URL | 그대로 유지 (외부 URL이 아직 R2로 옮겨지지 않은 공연을 다른 필드만 고칠 때) |
+| `CONCERT_POSTER` 업로드 `url` | 요청한 관리자 본인이 올렸고 완료(`COMPLETED`)됐으며 다른 공연에 연결되지 않은 업로드여야 한다. 이 공연에 연결(`ATTACHED`)하고, 이전 포스터가 R2 객체(`img.comingg.com/concerts/posters/...`)면 커밋 직후 삭제 |
+| 그 밖의 값 (외부 URL 등) | 400 `CONCERT_POSTER_INVALID` |
 
 ---
 
@@ -262,7 +275,7 @@
 | `artists[].artistId` | Long | 아티스트 ID |
 | `artists[].name` | String | 아티스트명 |
 | `artists[].koreanName` | String? | 한국어 alias |
-| `imageUrls` | String[] | 상세 이미지 URL 목록 (저장 순서, 없으면 `[]`) |
+| `imageUrls` | String[] | **deprecated.** 항상 `[]` (공연 상세 이미지 기능 제거) |
 
 ### 에러
 
@@ -297,8 +310,8 @@
 | `startDate` | String | N | 시작일 (`YYYY-MM-DD`) |
 | `endDate` | String | N | 종료일 (`YYYY-MM-DD`) |
 | `venueName` | String | N | 공연장명 |
-| `posterUrl` | String | N | 포스터 이미지 URL |
-| `imageUrls` | String[] | N | 상세 이미지 URL 목록. `null`이면 기존 유지, 배열 전달 시 전체 교체(`[]`이면 전체 삭제) |
+| `posterUrl` | String | N | 포스터 이미지 URL. 생략·`null`이면 기존 유지, `""`이면 삭제. [포스터 URL 규칙](#포스터-url-규칙) |
+| `imageUrls` | String[] | N | **deprecated.** 보내도 무시한다. 기존 `concert_image` 행은 그대로 두고 응답에도 쓰지 않는다 |
 | `price` | String | N | 가격 정보 |
 | `ticketOpenAt` | String? | N | 티켓 오픈 일시 (ISO 8601 datetime, 예: `2026-06-20T10:00:00`). `null` 또는 필드 생략 시 기존 값이 `null`로 초기화됨 (다른 필드와 달리 null-reset 지원) |
 | `bookingLinks` | Object[] | N | 예매처 링크 목록. `null`이면 기존 링크 유지, `[]`이면 전체 삭제 |
@@ -315,6 +328,7 @@
 |------|-----------|------|
 | `CONCERT_NOT_FOUND` | 404 | 존재하지 않는 공연 |
 | `INVALID_INPUT` | 400 | `bookingLinks[]`의 `name`·`url` 공백 |
+| `CONCERT_POSTER_INVALID` | 400 | `posterUrl`이 쓸 수 없는 값 ([포스터 URL 규칙](#포스터-url-규칙)) |
 
 ### 비고
 
@@ -787,6 +801,7 @@
 | `INVALID_INPUT` | 400 | `title` 누락·공백·255자 초과, `content` 누락 |
 | `CONTENT_INVALID_FORMAT` | 400 | `content`가 본문 스키마 위반 ([post-content.md](../client/post-content.md) "허용 밖 내용 처리". 고유 카드 10개 제한은 없음) |
 | `CONTENT_TOO_LONG` | 400 | 본문 텍스트 10000자 초과 또는 `content` JSON 50000자 초과 ([post-content.md](../client/post-content.md) "길이 제한") |
+| `CONTENT_IMAGE_INVALID` | 400 | 본문 사진이 쓸 수 없는 업로드 ([post-content.md](../client/post-content.md) "사진", `purpose=NOTICE`) |
 
 ---
 
@@ -817,7 +832,12 @@
 | `NOTICE_NOT_FOUND` | 404 | 존재하지 않는 공지사항 |
 | `CONTENT_INVALID_FORMAT` | 400 | `content` 변경 시 본문 스키마 위반 (작성과 같은 기준) |
 | `CONTENT_TOO_LONG` | 400 | `content` 변경 시 본문 텍스트 10000자 초과 또는 `content` JSON 50000자 초과 |
+| `CONTENT_IMAGE_INVALID` | 400 | `content` 변경 시 본문 사진이 쓸 수 없는 업로드 (이미 이 공지에 연결된 사진은 통과) |
 | `INVALID_INPUT` | 400 | `title`이 공백만이거나 255자 초과 |
+
+### 비고
+
+- `content`를 보내면 새 본문에 없는 기존 사진은 커밋 직후 삭제하고, 새로 넣은 사진은 이 공지에 연결합니다.
 
 ---
 
@@ -838,6 +858,10 @@
 | 코드 | 상태 코드 | 설명 |
 |------|-----------|------|
 | `NOTICE_NOT_FOUND` | 404 | 존재하지 않는 공지사항 |
+
+### 비고
+
+- 본문 사진은 커밋 직후 R2 객체와 업로드 기록을 삭제합니다.
 
 ---
 
@@ -969,6 +993,7 @@
 | `id` | Long | 사용자 ID |
 | `email` | String? | 이메일 |
 | `nickname` | String? | 닉네임 (회원가입 미완료(PENDING)면 `null`) |
+| `profileImageUrl` | String? | 프로필 사진 URL. 없으면 `null` |
 | `provider` | String | `google` \| `kakao` \| `apple` |
 | `role` | String | `USER` \| `ADMIN` \| `PENDING` |
 | `status` | String | `ACTIVE` \| `SUSPENDED` |
@@ -1079,3 +1104,28 @@
 ### 비고
 
 - 본인 탈퇴(`DELETE /api/auth/withdraw`)와 같은 탈퇴 처리를 합니다([auth.md](auth.md) 참고). 정지 중인 회원도 처리됩니다.
+
+---
+
+## DELETE /api/admin/users/{id}/profile-image
+
+**용도**: 회원의 프로필 사진을 지웁니다. 이용약관 제6조를 어긴 프로필 사진(권리 침해·음란물 등) 신고나 권리자 요청 처리용입니다.
+
+### 요청
+
+**Path Parameters**: `id` (Long, Y) — 사용자 ID
+
+### 응답
+
+`204 No Content`
+
+### 에러
+
+| 코드 | 상태 코드 | 설명 |
+|------|-----------|------|
+| `USER_NOT_FOUND` | 404 | 존재하지 않거나 탈퇴한 회원 |
+
+### 비고
+
+- 사진이 없어도 204를 돌려줍니다. 지운 사진은 커밋 직후 삭제합니다.
+- 회원 목록(`GET /api/admin/users`) 응답에 `profileImageUrl`(String?)을 함께 내려 관리자가 사진을 확인할 수 있게 합니다.

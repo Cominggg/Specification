@@ -283,6 +283,7 @@ Cookie에서 Refresh Token 자동 추출 (별도 바디 없음).
 ### 비고
 
 - 개인정보(이메일·닉네임·출생연도·마케팅 동의) 즉시 파기, 연관 데이터(별점, 캘린더, 팔로우, 문의) 함께 삭제
+- 프로필 사진은 커밋 직후 R2 객체와 업로드 기록을 삭제한다(관리자 대리 탈퇴 포함). 게시글 본문 사진은 게시글과 함께 남는다 ([image-policy.md](../policy/image-policy.md) "파기")
 - `provider_id`를 `withdrawn:{id}`로 바꿔 같은 소셜 계정으로 재로그인하면 새 PENDING 계정으로 가입된다(종전 계정 재활성화 없음)
 - 게시글·댓글은 삭제하지 않고 작성자를 "탈퇴 회원"으로 표시(작성자 닉네임 `null`)
 - Kakao 가입자는 Admin 키로 연결 끊기(unlink), Apple 가입자는 토큰 revoke를 탈퇴 커밋 후 호출. 실패해도 탈퇴는 유지
@@ -305,6 +306,8 @@ Cookie에서 Refresh Token 자동 추출 (별도 바디 없음).
 | `birthYear` | Integer? | 출생연도 (PENDING 상태일 때 null) |
 | `role` | String | `USER` \| `ADMIN` \| `PENDING` |
 | `agreedMarketing` | Boolean | 마케팅 수신 동의 여부 (미동의 또는 PENDING 상태이면 `false`) |
+| `profileImageUrl` | String? | 프로필 사진 URL (`https://img.comingg.com/profiles/...`). 없으면 `null` |
+| `imageUploadEnabled` | Boolean | 회원 사진 업로드(`PROFILE`·`POST`) 공개 여부. `false`면 웹·앱이 프로필 사진 등록·게시글 사진 넣기 버튼을 숨긴다 ([image-policy.md](../policy/image-policy.md) "공개 순서") |
 
 ```json
 {
@@ -312,7 +315,9 @@ Cookie에서 Refresh Token 자동 추출 (별도 바디 없음).
   "nickname": "라이브덕후",
   "birthYear": 1995,
   "role": "USER",
-  "agreedMarketing": true
+  "agreedMarketing": true,
+  "profileImageUrl": null,
+  "imageUploadEnabled": false
 }
 ```
 
@@ -343,6 +348,63 @@ Cookie에서 Refresh Token 자동 추출 (별도 바디 없음).
 | `NICKNAME_DUPLICATE` | 409 | 다른 회원이 사용 중인 닉네임 (자신의 현재 닉네임과 같으면 통과) |
 | `USER_SUSPENDED` | 403 | 정지 중인 회원. 에러 응답에 `suspendedUntil`·`reason` 포함 ([auth-policy.md](../policy/auth-policy.md) "`USER_SUSPENDED` 응답 형식") |
 | `USER_NOT_FOUND` | 404 | 탈퇴한 회원(탈퇴 직후 다른 기기에 남은 Access Token으로 요청) |
+
+---
+
+## PUT /api/auth/me/profile-image
+
+**용도**: 프로필 사진을 등록하거나 바꿉니다. **(인증 필요 — USER·ADMIN)**
+
+사진은 먼저 [uploads.md](uploads.md)로 `purpose=PROFILE` 업로드를 마친 뒤, `complete` 응답의 `url`을 보냅니다. 클라이언트는 512×512px 정사각형 webp로 만들어 올립니다 ([image-policy.md](../policy/image-policy.md) "제한값").
+
+### 요청
+
+**Request Body** (`application/json`)
+
+| 필드 | 타입 | 필수 | 설명 |
+|------|------|------|------|
+| `imageUrl` | String | Y | `complete` 응답 `url` |
+
+### 응답
+
+`GET /api/auth/me` 응답과 동일 구조.
+
+### 에러
+
+| 코드 | 상태 코드 | 설명 |
+|------|-----------|------|
+| `INVALID_INPUT` | 400 | `imageUrl` 누락·공백 |
+| `PROFILE_IMAGE_INVALID` | 400 | 쓸 수 없는 업로드 (공개 이미지 도메인이 아님, 없는 업로드, 다른 회원의 업로드, `purpose`가 `PROFILE`이 아님, 완료되지 않았거나 이미 다른 곳에 연결됨) |
+| `FORBIDDEN` | 403 | 가입 미완료(PENDING) 회원 |
+| `USER_SUSPENDED` | 403 | 정지 중인 회원. 에러 응답에 `suspendedUntil`·`reason` 포함 |
+| `USER_NOT_FOUND` | 404 | 탈퇴한 회원 |
+
+### 비고
+
+- 새 업로드를 이 회원의 프로필에 연결(`ATTACHED`)하고, 이전 프로필 사진은 커밋 직후 삭제합니다.
+- 현재 프로필 사진과 같은 URL을 보내면 아무것도 바꾸지 않고 200을 돌려줍니다.
+- 프로필 사진은 게시글·댓글 작성자 옆에 다른 회원에게 공개됩니다 ([posts.md](posts.md) `authorProfileImageUrl`).
+
+---
+
+## DELETE /api/auth/me/profile-image
+
+**용도**: 프로필 사진을 지웁니다. **(인증 필요 — USER·ADMIN)**
+
+### 응답
+
+`GET /api/auth/me` 응답과 동일 구조 (`profileImageUrl`은 `null`).
+
+### 에러
+
+| 코드 | 상태 코드 | 설명 |
+|------|-----------|------|
+| `USER_NOT_FOUND` | 404 | 탈퇴한 회원 |
+
+### 비고
+
+- 정지 중인 회원도 지울 수 있습니다 (등록·변경만 막음).
+- 사진이 없어도 200을 돌려줍니다(멱등). 지운 사진은 커밋 직후 삭제합니다.
 
 ---
 

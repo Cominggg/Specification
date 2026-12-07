@@ -125,6 +125,8 @@ ADMIN 전용 엔드포인트는 일반 사용자 접근 시 `403` 반환합니�
 | POST | `/api/auth/app/refresh` | 불필요 |
 | POST | `/api/auth/app/logout` | 필요 |
 | POST | `/api/auth/register` | PENDING 전용 |
+| PUT | `/api/auth/me/profile-image` | 필요 |
+| DELETE | `/api/auth/me/profile-image` | 필요 |
 | PATCH | `/api/auth/me/marketing` | 필요 |
 | GET | `/api/auth/check-nickname` | 불필요 |
 
@@ -250,6 +252,7 @@ ADMIN 전용 엔드포인트는 일반 사용자 접근 시 `403` 반환합니�
 | POST | `/api/admin/users/{id}/suspension` | ADMIN |
 | DELETE | `/api/admin/users/{id}/suspension` | ADMIN |
 | DELETE | `/api/admin/users/{id}` | ADMIN |
+| DELETE | `/api/admin/users/{id}/profile-image` | ADMIN |
 
 ### Data 파이프라인 연동 (ROLE_ADMIN)
 | 메서드 | 엔드포인트 | 인증 |

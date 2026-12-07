@@ -126,3 +126,18 @@ services:
 | `R2_ACCESS_KEY_ID` / `R2_SECRET_ACCESS_KEY` | BE 전용 R2 API 토큰 (버킷 `coming-images` Object Read & Write). Data는 별도 토큰 사용 (`be.env`) |
 | `R2_BUCKET` | 버킷 이름 `coming-images` (`be.env`) |
 | `IMAGE_PUBLIC_BASE_URL` | 공개 이미지 도메인 `https://img.comingg.com` — `complete` 응답 URL과 도메인 API의 URL 검증 기준 (`be.env`) |
+
+### 이미지 업로드 공개 시각 (Backend 설정, secret 아님)
+
+`IMAGE_USER_UPLOAD_OPEN_AT` — 회원 사진 업로드(`PROFILE`·`POST`) 공개 시각(KST, `yyyy-MM-ddTHH:mm:ss`). 기본값 `2027-01-09T00:00:00`을 `application.yaml`에 둔다. 바꾸려면 값 변경 후 Backend 재배포 ([image-policy.md](../policy/image-policy.md) "공개 순서").
+
+### Data 레포 Secrets (`Cominggg/Data`, `data.env`)
+
+이미지 스토리지 Run 2에서 포스터 R2 이전용으로 추가한다. 이름은 BE와 같지만 값은 Data 전용 토큰이다. `cd.yml`의 `env:`(`V_*`)·`envs:`·`printf` 세 곳에 함께 넣는다.
+
+| Secret | 용도 |
+|--------|------|
+| `R2_ACCOUNT_ID` | Cloudflare 계정 ID |
+| `R2_ACCESS_KEY_ID` / `R2_SECRET_ACCESS_KEY` | Data 전용 R2 API 토큰 (버킷 `coming-images` Object Read & Write) |
+| `R2_BUCKET` | `coming-images` |
+| `IMAGE_PUBLIC_BASE_URL` | `https://img.comingg.com` — 이전 대상 판별과 새 `poster_url` 생성 |

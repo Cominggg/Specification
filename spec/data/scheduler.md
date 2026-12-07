@@ -12,6 +12,7 @@
 | 아티스트 이미지 수집 | `day_of_week="thu", hour=2` | `run_artist_image_update` | `image_url` 미수집 아티스트의 Spotify 프로필 이미지 수집 |
 | 로마자→한글 alias 변환 | `day_of_week="thu", hour=3` | `run_ja_romanize_collect` | `sort_name` 규칙 변환으로 `ko` alias 보완 (외부 API 미사용) |
 | setlist 수집 | `hour=6` (매일) | `run_setlist_collect` | `ENDED` 상태 공연의 setlist.fm 셋리스트 수집 |
+| 포스터 R2 이전 | `hour=4, minute=50` (매일) | `run_poster_migrate` | `poster_url`이 아직 R2가 아닌 공연의 포스터를 R2로 복사 (수집 때 복사 실패분 재시도) |
 
 - 등록 순서와 실행 순서는 무관하다 — cron 표현식이 유일한 트리거이며 잡 간 명시적 선행 의존관계는 스케줄러 레벨에 없다. 단, **아티스트 이미지(목 02:00) → 로마자 변환(목 03:00) → 신규 공연 탐지(매일 04:30) → 릴리즈 갱신(매일 05:00)** 순으로 시각을 배치해 같은 날 실행 시 데이터 정합성이 자연히 맞도록 되어 있다(예: 신규 alias가 생긴 뒤 매칭이 돌도록).
 - APScheduler misfire(스케줄러가 다운돼 있던 사이 지나간 실행 시각)에 대한 별도 `misfire_grace_time` 설정은 없다 — 기본값(다음 실행 시각까지 유효, 지나면 스킵) 적용.
@@ -100,6 +101,14 @@ run_setlist_collect() -> None
 
 `setlist.collect()` → `save_setlists()`. 대상 선정과 재시도 로직은 `setlist.py` 내부([collectors/setlist.md](collectors/setlist.md)).
 
+### `run_poster_migrate(limit=None)` — 포스터 R2 이전
+
+```
+run_poster_migrate(limit: int | None = None) -> None
+```
+
+`poster_url`이 있고 `IMAGE_PUBLIC_BASE_URL`로 시작하지 않는 공연(숨김 `PENDING`·`EXCLUDED` 포함)을 `id` 오름차순으로 골라 [pipeline.md](pipeline.md) "포스터 R2 이전" 규칙대로 복사한다. 건별 예외는 `logger.warning`으로 흡수하고 다음 건으로 넘어간다. 마지막에 처리·성공·실패·건너뜀 수를 로그로 남긴다. 스케줄 실행은 `limit=None`(전체), 백필은 CLI `migrate-posters`로 같은 함수를 부른다.
+
 ## 어드민 연동 내부 API (`api.py`)
 
 FastAPI 앱(`docs_url=None`), 데몬 실행 시 별도 스레드로 uvicorn 구동 (`API_HOST`/`API_PORT` 환경변수, 기본 `0.0.0.0:8000`). 모든 엔드포인트는 `_verify_secret` 의존성으로 `X-Internal-Secret` 헤더를 `INTERNAL_SECRET` 환경변수와 비교 — 불일치·미설정 시 `401`.
@@ -139,7 +148,8 @@ FastAPI 앱(`docs_url=None`), 데몬 실행 시 별도 스레드로 uvicorn 구�
 | `recover` | `--skip-releases` `--skip-artist-image` | `run_recover()` — 이미지 미해결 + 릴리즈 0건 아티스트만 재수집 |
 | `collect-release` | `--artist-id`(필수) | `collect_and_save_releases_for_artist()` 단건 실행 |
 | `collect-setlist` | 없음 | `run_setlist_collect()` 실행 |
-| `run-job` | `--job` (`concert-status-update`/`new-concert-collect`/`release-update`/`ja-romanize`/`artist-image`/`setlist`) | 지정 잡 함수를 즉시 1회 실행 |
+| `run-job` | `--job` (`concert-status-update`/`new-concert-collect`/`release-update`/`ja-romanize`/`artist-image`/`setlist`/`poster-migrate`) | 지정 잡 함수를 즉시 1회 실행 |
+| `migrate-posters` | `--limit`(선택) `--dry-run` | `run_poster_migrate()` 1회 실행. 백필용. `--dry-run`은 대상 건수와 출처 도메인별 건수만 출력하고 아무것도 바꾸지 않음 |
 | (인자 없음) | 없음 | 데몬 모드 — API 서버 스레드 시작 + `_build_scheduler().start()` 후 `Ctrl+C`까지 대기 |
 
 각 CLI 실행은 `_attach_file_handler()`로 `logs/` 디렉토리에 타임스탬프 로그 파일을 별도 연결한다 (`--log-file` 지정 시 기존 파일에 이어쓰기). 데몬 모드는 `logs/scheduler.log`에 `TimedRotatingFileHandler`(자정 교체, 30일 보관)를 사용한다.

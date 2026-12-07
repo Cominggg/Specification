@@ -1,3 +1,20 @@
+## 2026-12-07 (2)
+
+> 이미지 스토리지 도입 Run 2(이미지 적용) 계약. 결정 기록 Specification#5. 구현 전 계약을 먼저 반영한다. 회원 사진 업로드는 방침·약관 v1.3 시행일(2027-01-09) 0시에 서버 설정으로 자동 공개한다(G1 결정).
+
+- `spec/client/post-content.md` — `image` 노드 추가(최상위, atom, attrs `src`·`width`·`height`). 게시글·공지당 10장, 같은 `src` 중복 금지, 업로드 소유·`purpose`·연결 상태 검증, 오류 코드 `CONTENT_IMAGE_INVALID`(400) 신설. 글자 수 0자, 메뉴 라벨 "사진", 사진 넣기·표시 규칙
+- `spec/api/posts.md` — 작성·수정에 `CONTENT_IMAGE_INVALID`, 검사 순서에 사진 단계, 수정·삭제 시 사진 파기, `authorProfileImageUrl`을 게시글 상세·목록·인기·댓글 응답에 추가. 상세 비고의 `entityMentionChip`(본문 스키마에 없는 노드) 언급 삭제
+- `spec/api/auth.md` — `GET /api/auth/me`에 `profileImageUrl`, `PUT·DELETE /api/auth/me/profile-image` 신설(`PROFILE_IMAGE_INVALID` 400), 탈퇴 시 프로필 사진 파기
+- `spec/api/admin.md` — 공연 `posterUrl`은 `CONCERT_POSTER` 업로드 URL만(현재 값 유지·`""` 삭제 허용, `CONCERT_POSTER_INVALID` 400), `imageUrls` deprecated(무시·응답 `[]`). 공지 사진 연결·파기. `DELETE /api/admin/users/{id}/profile-image` 신설, 회원 목록에 `profileImageUrl`
+- `spec/api/concerts.md` — 공연 상세 `imageUrls` deprecated(항상 `[]`), `posterUrl` R2 이전 설명
+- `spec/api/_index.md`·`spec/api/uploads.md` — 새 엔드포인트 3개, 연결 규칙 링크
+- `spec/data/erd.md` — V50: `user.profile_image_url` 재추가, `image_upload.target_type`·`target_id`·인덱스. `concert_image` 사용 중단 표시
+- `spec/policy/image-policy.md` — Data 포스터 키 `concerts/posters/data/{concert_id}/{UUID}.{ext}`, Data 포스터 GIF 허용, 연결 규칙, 공개 순서(①지금 배포 ②앱 출시 ③2027-01-09 자동 공개), 관리자 프로필 사진 삭제
+- `spec/data/pipeline.md`·`spec/data/scheduler.md`·`spec/data/collectors/kopis.md` — 포스터 R2 이전(수집 직후 복사, 매일 04:50 `run_poster_migrate` 재시도, CLI `migrate-posters` 백필), `styurls` 수집 중단
+- `spec/infra/deployment.md` — Data 레포 R2 Secrets 5개
+- `spec/api/uploads.md`·`spec/api/auth.md`·`spec/infra/deployment.md` — 회원 사진 업로드 공개 시각 `IMAGE_USER_UPLOAD_OPEN_AT`(기본 2027-01-09 00:00 KST): 전에는 `PROFILE`·`POST` 발급 403 `UPLOAD_NOT_OPEN`, `GET /api/auth/me`에 `imageUploadEnabled`
+- `spec/features.md`·`spec/policy/ux-policy.md` — CON-02 포스터 출처·상세 이미지 제거, AUTH-02 프로필 사진, 이미지 처리 표에 프로필·게시글 사진
+
 ## 2026-12-07
 
 > 이미지 스토리지 도입 Run 1(기반) 계약. 결정 기록 Specification#5, 구현 Backend#158·Frontend#193. 구현 전 계약을 먼저 반영한다. 개인정보처리방침·이용약관 v1.3은 2026-12-07 공지, 2027-01-09 시행 예정.

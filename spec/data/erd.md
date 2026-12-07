@@ -18,6 +18,7 @@ CREATE TABLE "user" (
     suspension_reason varchar(20),              -- SPAM / ABUSE / SEXUAL / ILLEGAL / COPYRIGHT / PRIVACY / ETC
     suspension_detail text,
     withdrawn_at timestamp,
+    profile_image_url text,                    -- 프로필 사진 공개 URL (img.comingg.com/profiles/...). V50
     created_at timestamp,
     updated_at timestamp,
     UNIQUE (provider, provider_id)
@@ -310,10 +311,13 @@ CREATE TABLE image_upload (
     status varchar(20) NOT NULL,                -- PENDING / COMPLETED / ATTACHED / DELETING
     created_at timestamp NOT NULL,
     completed_at timestamp,
-    attached_at timestamp
+    attached_at timestamp,
+    target_type varchar(20),                    -- ATTACHED일 때 연결 대상: USER_PROFILE / POST / NOTICE / CONCERT_POSTER. V50
+    target_id bigint                            -- 연결 대상 ID (user.id / post.id / notice.id / concert.id). V50
 );
 CREATE INDEX idx_image_upload_status_created_at ON image_upload (status, created_at);
 CREATE INDEX idx_image_upload_user_created_at ON image_upload (user_id, created_at);
+CREATE INDEX idx_image_upload_target ON image_upload (target_type, target_id);  -- V50
 
 -- Spring Batch 메타 테이블 6개는 V36(공식 schema-postgresql.sql)로 관리, 생략
 ```
@@ -329,7 +333,7 @@ CREATE INDEX idx_image_upload_user_created_at ON image_upload (user_id, created_
 | `user_follow_artist` | 유저 아티스트 팔로우 |
 | `concert` | KOPIS 수집 공연. `status=PENDING`은 관리자 검토 대기 상태 |
 | `concert_booking_link` | 예매처 링크 |
-| `concert_image` | 공연 스틸컷 이미지 URL 목록 (position 오름차순) |
+| `concert_image` | 공연 스틸컷 이미지 URL 목록 (position 오름차순). **2026-12 이후 쓰지 않음** — 공연 상세 이미지 기능 제거(Specification#5), 테이블은 후속 이슈에서 삭제 |
 | `concert_artist` | 공연-아티스트 매핑 (어드민 승인 후 확정된 관계) |
 | `concert_artist_candidate` | 파이프라인 매칭 후 관리자 검토 대기 후보 (승인 시 concert_artist로 이동, 거절 시 concert=EXCLUDED). 어드민 수동 추가·삭제 가능 |
 | `user_concert_calendar` | 유저 공연 일정 저장 |
@@ -416,3 +420,5 @@ CREATE INDEX idx_image_upload_user_created_at ON image_upload (user_id, created_
 | 2026-11-30 | withdrawn_identity 테이블 추가 — 탈퇴 회원 소셜 식별자 HMAC 해시 보관 (V47 마이그레이션, Backend#140 병합 2026-12-02 이후 예정) |
 | 2026-11-30 | setlist_track 테이블·setlist.attribution_url 컬럼 삭제 — setlist.fm 데이터 사본 미보관(Backend#151·Data#96 후속) (V48 마이그레이션, Backend#140) |
 | 2026-12-07 | image_upload 테이블 추가 — R2 이미지 업로드 기록·미연결 업로드 정리 (V49 마이그레이션, Backend#158) |
+| 2026-12-07 | user.profile_image_url(text) 다시 추가(V20에서 삭제했던 기능을 R2 기반으로 재도입), image_upload에 target_type·target_id·인덱스 추가 — 업로드가 연결된 프로필·게시글·공지·공연을 기록 (V50 마이그레이션, 이미지 스토리지 Run 2) |
+| 2026-12-07 | concert_image 사용 중단 — 읽기·쓰기 모두 하지 않음. 삭제는 후속 이슈 |

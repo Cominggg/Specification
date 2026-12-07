@@ -60,6 +60,7 @@ coming-data/
 | 아티스트 이미지 수집 | 목요일 02:00 | `run_artist_image_update` |
 | 로마자→한글 alias 변환 | 목요일 03:00 | `run_ja_romanize_collect` |
 | setlist.fm 수집 | 매일 06:00 | `run_setlist_collect` |
+| 포스터 R2 이전 | 매일 04:50 | `run_poster_migrate` |
 
 cron 정의·의존관계·실패 시 정책은 [scheduler.md](scheduler.md) 참고.
 
@@ -95,7 +96,25 @@ concert_artist 존재
 - 호출 시점: `run_concert_status_update` 완료 후, `collect_and_save_concert` 단건 수집 성공 후 (어드민이 PENDING 공연을 `concert_artist`로 승인할 때는 BE 쪽에서 별도 처리)
 - `IS DISTINCT FROM` 조건으로 값이 실제로 바뀌는 행만 UPDATE
 
-### ⑥ 관리자 검색·단건 수집 (내부 API 트리거)
+### ⑥ 포스터 R2 이전
+
+공연 포스터는 출처(KOPIS·예매처 CDN·관리자가 예전에 넣은 외부 URL)와 관계없이 원본을 R2 버킷 `coming-images`로 복사하고 `concert.poster_url`을 공개 URL로 바꾼다. 결정·사용 기준은 [image-policy.md](../policy/image-policy.md).
+
+| 항목 | 규칙 |
+|------|------|
+| 시점 | ① 신규 공연 저장 직후(`save_concerts`에서 새로 넣은 행, 배치·단건 수집 모두) ② 매일 04:50 `run_poster_migrate`가 남은 공연 재시도 ③ 기존 공연 백필은 CLI `migrate-posters` 1회 |
+| 대상 | `poster_url IS NOT NULL AND poster_url NOT LIKE '{IMAGE_PUBLIC_BASE_URL}/%'`. 상태 무관(숨김 포함) |
+| 내려받기 | `http://(www.)kopis.or.kr/`은 `https://kopis.or.kr/`로 바꿔 요청. 타임아웃 30초, 리다이렉트 따라감. 응답 `Content-Type`이 `image/jpeg`·`image/png`·`image/webp`·`image/gif`가 아니거나 10MB를 넘으면 실패 |
+| 저장 | 키 `concerts/posters/data/{concert_id}/{UUID}.{ext}`(`ext`는 `Content-Type` 기준 jpg·png·webp·gif), `Content-Type` 그대로, 바이트는 바꾸지 않음 |
+| DB 갱신 | `UPDATE concert SET poster_url = :new WHERE id = :id AND poster_url = :old`. 0건이면(그 사이 관리자가 바꿈) 방금 올린 객체를 지운다 |
+| 실패 | `poster_url`은 원본 URL 그대로 두고 다음 날 재시도. 404·410·허용 밖 형식처럼 다시 해도 안 될 실패도 로그만 남긴다(매일 다시 시도해도 비용이 작아 따로 기록하지 않음) |
+| 속도 | 1건씩 순차, 건 사이 0.2초 |
+| 자격 증명 | Data 전용 R2 토큰(버킷 `coming-images` Object Read & Write). 환경 변수 `R2_ACCOUNT_ID`·`R2_ACCESS_KEY_ID`·`R2_SECRET_ACCESS_KEY`·`R2_BUCKET`·`IMAGE_PUBLIC_BASE_URL` ([deployment.md](../infra/deployment.md)). 없으면 복사를 건너뛰고 경고 로그만 남긴다(수집 자체는 계속) |
+
+- `concert_image`(공연 상세 이미지)는 더 이상 쓰지 않는다. 수집하지 않고 기존 행도 R2로 옮기지 않는다.
+- 게시글 본문 언급 카드 `thumbnailUrl`에 이미 저장된 원본 포스터 URL은 바꾸지 않는다 (Specification#5 보류).
+
+### ⑦ 관리자 검색·단건 수집 (내부 API 트리거)
 
 BE는 `X-Internal-Secret` 헤더로 `api.py`(FastAPI, 기본 포트 8000)를 호출한다. 엔드포인트별 동기/비동기 여부와 동시 실행 가드는 [scheduler.md#api](scheduler.md#어드민-연동-내부-api-apipy) 참고.
 

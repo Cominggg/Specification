@@ -186,8 +186,8 @@
 | 필드 | 타입 | 설명 |
 |------|------|------|
 | `id` | Long | 공연 ID |
-| `posterUrl` | String? | 포스터 이미지 URL (`concert.poster_url`) |
-| `imageUrls` | String[] | 스틸컷 이미지 목록 (`concert_image` 테이블) |
+| `posterUrl` | String? | 포스터 이미지 URL (`concert.poster_url`). R2로 옮긴 포스터는 `https://img.comingg.com/concerts/posters/...` |
+| `imageUrls` | String[] | **deprecated.** 항상 `[]`. 최소 지원 앱 버전이 이 필드를 읽지 않게 되면 삭제한다 |
 | `artists` | Object[] | 참여 아티스트 목록 (다중 아티스트 가능, 없으면 `[]`) |
 | `artists[].artistId` | Long | 아티스트 ID |
 | `artists[].name` | String | 아티스트명 |
@@ -211,7 +211,7 @@
 {
   "id": 1,
   "posterUrl": "https://...",
-  "imageUrls": ["https://..."],
+  "imageUrls": [],
   "artists": [
     { "artistId": 1, "name": "YOASOBI", "koreanName": null }
   ],
@@ -240,7 +240,8 @@
 ### 비고
 
 - 비인증 요청에서도 호출 가능하나 `isInCalendar`는 항상 `false`
-- `imageUrls`: `concert_image` 테이블에서 `position` 오름차순으로 반환. 없으면 `[]`
+- `imageUrls`: 공연 상세 이미지 기능을 없앴다(Specification#5). 이미 배포된 앱(1.0.0~1.0.3)이 필드를 필수로 읽으므로 빈 배열로 남긴다. `concert_image` 테이블은 읽지 않는다
+- `posterUrl`: Data가 수집 때 R2로 복사한다. 복사 전이거나 복사에 실패한 공연은 원본 URL(KOPIS·예매처)이 그대로 내려갈 수 있다 ([pipeline.md](../data/pipeline.md) "포스터 R2 이전")
 
 ---
 
