@@ -14,6 +14,7 @@
 - `spec/legal/terms-of-service.md` — v1.3 개정안(같은 일정). 제2조 게시물에 첨부 사진 포함·"프로필 사진" 정의, 제6조 프로필 사진 금지 행위와 권리 침해 사진 금지(6호 신설, 이후 호 번호 한 칸씩 밀림), 제8조 제5항 프로필 사진 준용·탈퇴 시 삭제
 - `CLAUDE.md` — 명세 파일 구성에 `spec/policy/image-policy.md` 추가
 - `spec/api/uploads.md`·`spec/policy/image-policy.md` — Backend#158 리뷰 반영: presigned PUT에 `Content-Length` 서명(`size`는 정확한 바이트 수), PUT은 스테이징 키 `incoming/{UUID}`로 받고 complete가 검증·메타데이터 제거 후 최종 키에 기록(complete 뒤 재PUT으로 공개 객체를 덮어쓰지 못하게), 읽기는 상한까지만. JPEG 제거 대상에 APP13·COM·MPF·EOI 뒤 데이터 추가, 방향값만 담은 최소 APP1 재삽입. 구조가 깨진 이미지도 `UPLOAD_CONTENT_TYPE_NOT_ALLOWED`
+- `spec/infra/architecture.md`·`spec/policy/image-policy.md` — Backend#158 재리뷰 반영: 공개 도메인 `img.comingg.com`의 `/incoming/*`를 Cloudflare WAF로 차단(검증 전 원본 비공개)
 - `spec/legal/privacy-policy.md`·`spec/legal/terms-of-service.md` — 회원 차단 문구 누락 보정. Frontend bd4bf1e(2026-11-27)로 웹 v1.2 본문에만 들어간 문장을 명세(v1.3)에 반영: 약관 제9조 제5항(회원 차단)·제10조 제2항 차단 목록, 방침 제1조 생성 정보·처리 문장의 차단, 제3조 즉시 파기 항목의 차단 목록 (Frontend#193 작업 중 발견)
 
 ## 2026-11-30

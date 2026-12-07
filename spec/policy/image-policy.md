@@ -22,7 +22,7 @@
 | 공지 사진 | `notices/{yyyy}/{MM}/{UUID}.{ext}` | 관리자 (`purpose=NOTICE`) |
 | 공연 포스터 (관리자 업로드) | `concerts/posters/{yyyy}/{MM}/{UUID}.{ext}` | 관리자 (`purpose=CONCERT_POSTER`) |
 | 공연 포스터 (수집·백필) | `concerts/posters/kopis/{kopis_id}.{ext}` 등 Data가 정함 | Data 파이프라인 |
-| 스테이징 (업로드 중) | `incoming/{UUID}` — presigned PUT 대상. complete 때 검증 후 최종 키로 옮기고 삭제. 정리 배치가 남은 스테이징 객체도 지운다 | 회원·관리자 |
+| 스테이징 (업로드 중) | `incoming/{UUID}` — presigned PUT 대상. 공개 도메인에서 차단(WAF). complete 때 검증 후 최종 키로 옮기고 삭제. 정리 배치가 24시간 지난 스테이징 객체도 지운다 | 회원·관리자 |
 
 업로드 기록(`image_upload`)이 없는 객체(Data 수집분)는 업로드 정리 배치가 건드리지 않는다.
 
