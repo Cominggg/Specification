@@ -3,9 +3,9 @@
 이미지는 클라이언트가 presigned URL로 스토리지(Cloudflare R2)에 직접 올리고, 서버는 발급과 완료 확인만 한다. 저장 규칙·제한값·보관 기간은 [image-policy.md](../policy/image-policy.md)를 따른다.
 
 ```
-클라이언트 ── POST /api/uploads ──────────────▶ BE  (업로드 기록 PENDING, presigned PUT URL 발급)
-클라이언트 ── PUT {uploadUrl} (파일 바이트) ──▶ R2
-클라이언트 ── POST /api/uploads/{id}/complete ▶ BE  (R2 객체 확인·메타데이터 제거 → COMPLETED, 공개 URL 반환)
+클라이언트 ── POST /api/uploads ──────────────▶ BE  (업로드 기록 PENDING, 스테이징 키 incoming/{UUID}에 대한 presigned PUT URL 발급)
+클라이언트 ── PUT {uploadUrl} (파일 바이트) ──▶ R2  (스테이징 키)
+클라이언트 ── POST /api/uploads/{id}/complete ▶ BE  (스테이징 객체 검증·메타데이터 제거 → 최종 키에 기록, 스테이징 삭제 → COMPLETED, 공개 URL 반환)
 클라이언트 ── 도메인 API(프로필·게시글·공연 등)에 공개 URL 전달 ──▶ BE (ATTACHED)
 ```
 
@@ -28,7 +28,7 @@
 |------|------|------|------|
 | `purpose` | String | Y | `PROFILE` \| `POST` \| `NOTICE` \| `CONCERT_POSTER` |
 | `contentType` | String | Y | `image/jpeg` \| `image/png` \| `image/webp` |
-| `size` | long | Y | 올릴 파일 크기(바이트). 1 이상, `purpose`별 상한 이하 ([image-policy.md](../policy/image-policy.md) "제한값") |
+| `size` | long | Y | 올릴 파일의 **정확한** 크기(바이트). 1 이상, `purpose`별 상한 이하 ([image-policy.md](../policy/image-policy.md) "제한값"). presigned URL에 `Content-Length`로 서명되므로 실제 PUT 본문 길이와 다르면 R2가 거부한다 |
 
 ### 응답
 
@@ -37,14 +37,14 @@
 | 필드 | 타입 | 설명 |
 |------|------|------|
 | `uploadId` | Long | 업로드 ID |
-| `uploadUrl` | String | presigned PUT URL. 발급 후 10분간 유효 |
+| `uploadUrl` | String | 스테이징 키에 대한 presigned PUT URL. 발급 후 10분간 유효. `Content-Type`·`Content-Length` 서명 |
 | `headers` | Object | PUT 요청에 그대로 붙여야 하는 헤더. 현재 `{"Content-Type": "<contentType>"}` |
 | `expiresAt` | String | `uploadUrl` 만료 시각 (오프셋 없는 KST `yyyy-MM-ddTHH:mm:ss`) |
 
 ```json
 {
   "uploadId": 1024,
-  "uploadUrl": "https://<account>.r2.cloudflarestorage.com/coming-images/posts/2026/12/3f2a....webp?X-Amz-Signature=...",
+  "uploadUrl": "https://<account>.r2.cloudflarestorage.com/coming-images/incoming/9b1c....?X-Amz-Signature=...",
   "headers": { "Content-Type": "image/webp" },
   "expiresAt": "2026-12-08T14:10:00"
 }
@@ -63,8 +63,9 @@
 
 ### 비고
 
-- 객체 키는 서버가 정한다: `{purpose 경로}/{yyyy}/{MM}/{UUID}.{확장자}` (예: `posts/2026/12/3f2a….webp`). 클라이언트 파일명은 쓰지 않는다.
-- PUT 요청은 `headers`의 `Content-Type`을 그대로 붙여야 한다. 다르면 R2가 서명 불일치(403)로 거부한다.
+- 객체 키는 서버가 정한다. PUT은 스테이징 키 `incoming/{UUID}`로 받고, complete가 최종 키 `{purpose 경로}/{yyyy}/{MM}/{UUID}.{확장자}`(예: `posts/2026/12/3f2a….webp`)에 검증한 바이트를 쓴다. 클라이언트 파일명은 쓰지 않는다.
+- PUT 요청은 `headers`의 `Content-Type`을 그대로 붙이고, 본문은 `size`와 정확히 같은 길이여야 한다(브라우저·앱 HTTP 클라이언트가 `Content-Length`를 본문 길이로 자동 설정한다). 다르면 R2가 서명 불일치(403)로 거부한다.
+- complete 뒤에 같은 `uploadUrl`로 다시 PUT해도 스테이징 키에만 쓰이므로 공개 URL의 내용은 바뀌지 않는다.
 - 웹은 R2 버킷 CORS에 등록된 출처(`https://www.comingg.com`, 로컬 개발 출처)에서만 PUT할 수 있다.
 
 ---
@@ -104,10 +105,10 @@
 | `UPLOAD_NOT_FOUND` | 404 | 없는 업로드, 다른 회원의 업로드, 24시간이 지나 정리됐거나 삭제 중(`DELETING`)인 업로드 |
 | `UPLOAD_OBJECT_MISSING` | 400 | R2에 파일이 없음 (PUT 전이거나 실패) |
 | `UPLOAD_SIZE_EXCEEDED` | 400 | 실제 파일이 `purpose`별 상한 초과. 객체는 삭제된다 |
-| `UPLOAD_CONTENT_TYPE_NOT_ALLOWED` | 400 | 파일 시그니처가 시작 때 선언한 `contentType`과 다름. 객체는 삭제된다 |
+| `UPLOAD_CONTENT_TYPE_NOT_ALLOWED` | 400 | 파일 시그니처가 시작 때 선언한 `contentType`과 다르거나, 구조가 깨져 확인할 수 없음. 객체는 삭제된다 |
 
 ### 비고
 
 - 이미 완료된 업로드를 다시 호출하면 같은 응답을 돌려준다(멱등).
-- 서버는 파일 앞부분 시그니처로 형식을 확인하고, 위치 정보 등 메타데이터(JPEG APP1 EXIF·XMP, PNG `eXIf`·텍스트 청크, WebP `EXIF`·`XMP ` 청크)를 다시 인코딩하지 않고 잘라낸 뒤 같은 키에 덮어쓴다. 클라이언트도 올리기 전에 메타데이터를 제거한다 ([image-policy.md](../policy/image-policy.md) "메타데이터").
+- 서버는 스테이징 객체를 `purpose`별 상한까지만 읽어 시그니처로 형식을 확인하고, 위치 정보 등 메타데이터를 다시 인코딩하지 않고 잘라낸 뒤 최종 키에 쓴다. 제거 대상: JPEG APP1(EXIF·XMP)·APP13(IPTC)·COM·APP2 MPF와 EOI 뒤 데이터(스캔 사이 포함), PNG `eXIf`·텍스트 청크와 IEND 뒤 데이터, WebP `EXIF`·`XMP ` 청크. JPEG의 EXIF 방향값이 1이 아니면 방향값만 담은 최소 APP1을 다시 넣는다. APP0·ICC(APP2)·APP14는 남긴다. 클라이언트도 올리기 전에 메타데이터를 제거한다 ([image-policy.md](../policy/image-policy.md) "메타데이터").
 - 완료된 업로드도 도메인에 연결되지 않으면 시작 시각부터 24시간 뒤 삭제된다.

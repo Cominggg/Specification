@@ -22,6 +22,7 @@
 | 공지 사진 | `notices/{yyyy}/{MM}/{UUID}.{ext}` | 관리자 (`purpose=NOTICE`) |
 | 공연 포스터 (관리자 업로드) | `concerts/posters/{yyyy}/{MM}/{UUID}.{ext}` | 관리자 (`purpose=CONCERT_POSTER`) |
 | 공연 포스터 (수집·백필) | `concerts/posters/kopis/{kopis_id}.{ext}` 등 Data가 정함 | Data 파이프라인 |
+| 스테이징 (업로드 중) | `incoming/{UUID}` — presigned PUT 대상. complete 때 검증 후 최종 키로 옮기고 삭제. 정리 배치가 남은 스테이징 객체도 지운다 | 회원·관리자 |
 
 업로드 기록(`image_upload`)이 없는 객체(Data 수집분)는 업로드 정리 배치가 건드리지 않는다.
 
@@ -43,7 +44,7 @@
 
 - 사진의 위치 정보(GPS) 등 메타데이터는 저장하지 않는다.
 - 클라이언트: 올리기 전에 제거한다 (웹은 canvas 재인코딩, 앱은 재인코딩 또는 EXIF 제거).
-- 서버: 완료 확인 때 다시 인코딩하지 않고 메타데이터 블록만 잘라내 덮어쓴다 ([uploads.md](../api/uploads.md) `complete` 비고).
+- 서버: 완료 확인 때 다시 인코딩하지 않고 메타데이터 블록만 잘라내 최종 키에 쓴다 ([uploads.md](../api/uploads.md) `complete` 비고). JPEG 방향값은 최소 APP1로 다시 넣어 관리자 원본 업로드의 회전이 유지되게 한다.
 - Data가 수집한 공연 포스터는 원본 그대로 저장한다 (회원 개인정보가 아님).
 
 ## 수명 주기
