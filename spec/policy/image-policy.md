@@ -11,7 +11,7 @@
 | 스토리지 | Cloudflare R2 버킷 `coming-images` (로컬·개발은 `coming-images-dev`) |
 | 공개 도메인 | `https://img.comingg.com` (R2 자체 도메인, Cloudflare 캐시 경유) |
 | 업로드 | presigned PUT URL로 클라이언트가 직접 업로드 ([uploads.md](../api/uploads.md)). Data 파이프라인은 자체 키로 직접 저장 |
-| 캐시 | 객체 키에 UUID가 들어가 내용이 바뀌지 않으므로 오래 캐시한다. 바꿀 때는 새 키로 올리고 옛 키를 지운다 |
+| 캐시 | `img.comingg.com` Cloudflare 캐시 규칙 Edge TTL 7일. 객체 키에 UUID가 들어가 내용이 바뀌지 않으므로 바꿀 때는 새 키로 올리고 옛 키를 지운다 |
 
 ### 객체 키
 
@@ -104,6 +104,8 @@ PENDING ──(PUT + complete)──▶ COMPLETED ──(도메인 연결)──
 
 - 구버전 앱(1.0.0~1.0.3) 에디터는 `image` 노드를 빈 문단으로 바꿔 저장한다. 2026-12 현재 이 버전은 Play 비공개 테스트에만 있어 영향은 테스터로 한정된다. ③ 전에 ②가 끝났는지 확인한다.
 - 구버전 앱은 공지 본문의 사진을 조용히 빼고 보여 준다. ② 전에는 공지에 사진을 넣지 않는다.
+
+- R2 객체를 지워도 Cloudflare 캐시는 Edge TTL(최대 7일) 동안 남을 수 있다. 지운 사진의 URL은 모든 API 응답에서 즉시 빠지고 UUID라 추측할 수 없으므로 캐시 퍼지는 하지 않는다 (2026-12-08 결정). 권리자가 즉시 차단을 요구하면 관리자가 Cloudflare 대시보드에서 해당 URL을 수동 퍼지한다
 
 ## 공연 포스터 사용 기준
 

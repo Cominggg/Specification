@@ -13,6 +13,7 @@
 - `spec/data/pipeline.md`·`spec/data/scheduler.md`·`spec/data/collectors/kopis.md` — 포스터 R2 이전(수집 직후 복사, 매일 04:50 `run_poster_migrate` 재시도, CLI `migrate-posters` 백필), `styurls` 수집 중단
 - `spec/infra/deployment.md` — Data 레포 R2 Secrets 5개
 - `spec/policy/image-policy.md`·`spec/api/auth.md`·`spec/client/post-content.md`·`spec/policy/ux-policy.md` — Run 2 리뷰 반영: 프로필 사진은 webp 인코딩 불가 시 JPEG, 사진 넣는 위치(커서가 있는 최상위 블록 뒤·빈 문단이면 그 자리), 사진 폭 단위(웹 px·앱 dp), 프로필 사진은 게시글 목록에 표시하지 않음, 앱 에디터의 읽을 수 없는 노드 보존 규칙, 공개 순서 ②의 iOS 범위(표시·편집만)
+- `spec/policy/image-policy.md`·`spec/infra/architecture.md` — `img.comingg.com` 캐시를 Edge TTL 7일로 정하고, 삭제 후 캐시 잔존(최대 7일)을 받아들임. 캐시 퍼지 API는 쓰지 않고 권리자 즉시 차단 요청만 수동 퍼지 (Backend#161 리뷰)
 - `spec/data/pipeline.md`·`spec/data/scheduler.md` — Data#97 리뷰 반영: 이전 대상에서 빈 문자열 `poster_url` 제외, 다운로드 타임아웃은 연결부터 끝까지 합계 30초, `image/jpg`를 jpeg로 취급
 - `spec/api/uploads.md`·`spec/api/auth.md`·`spec/infra/deployment.md` — 회원 사진 업로드 공개 시각 `IMAGE_USER_UPLOAD_OPEN_AT`(기본 2027-01-09 00:00 KST): 전에는 `PROFILE`·`POST` 발급 403 `UPLOAD_NOT_OPEN`, `GET /api/auth/me`에 `imageUploadEnabled`
 - `spec/features.md`·`spec/policy/ux-policy.md` — CON-02 포스터 출처·상세 이미지 제거, AUTH-02 프로필 사진, 이미지 처리 표에 프로필·게시글 사진
