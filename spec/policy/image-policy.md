@@ -99,7 +99,7 @@ PENDING ──(PUT + complete)──▶ COMPLETED ──(도메인 연결)──
 | 단계 | 시점 | 내용 |
 |------|------|------|
 | ① | Run 2 G3 승인 후 | Backend 배포 → Data 배포·포스터 이전 → Frontend 배포(상세 이미지 제거, 관리자 포스터·공지 사진 업로드, `image` 노드 표시·편집, 버튼은 `imageUploadEnabled`로 숨김) |
-| ② | 앱 구현 완료 후 (가능하면 Play 프로덕션 첫 출시 버전) | App 출시(`image` 노드 표시·편집, 프로필 사진, 게시글 사진). 비공개 테스터용으로 `APP_MIN_VERSION_CODE_ANDROID`를 새 versionCode로 올리고 Backend 재배포 |
+| ② | 앱 구현 완료 후 (가능하면 Play 프로덕션 첫 출시 버전) | App 출시(`image` 노드 표시·편집, 프로필 사진, 게시글 사진. iOS는 사진 선택기가 없어 표시·편집만, 사진 넣기·프로필 사진 등록은 iOS 출시 때). 비공개 테스터용으로 `APP_MIN_VERSION_CODE_ANDROID`를 새 versionCode로 올리고 Backend 재배포 |
 | ③ | 2027-01-09 0시 (자동) | 웹·앱 프로필 사진·게시글 사진 공개 |
 
 - 구버전 앱(1.0.0~1.0.3) 에디터는 `image` 노드를 빈 문단으로 바꿔 저장한다. 2026-12 현재 이 버전은 Play 비공개 테스트에만 있어 영향은 테스터로 한정된다. ③ 전에 ②가 끝났는지 확인한다.
