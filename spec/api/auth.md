@@ -355,7 +355,7 @@ Cookie에서 Refresh Token 자동 추출 (별도 바디 없음).
 
 **용도**: 프로필 사진을 등록하거나 바꿉니다. **(인증 필요 — USER·ADMIN)**
 
-사진은 먼저 [uploads.md](uploads.md)로 `purpose=PROFILE` 업로드를 마친 뒤, `complete` 응답의 `url`을 보냅니다. 클라이언트는 512×512px 정사각형 webp로 만들어 올립니다 ([image-policy.md](../policy/image-policy.md) "제한값").
+사진은 먼저 [uploads.md](uploads.md)로 `purpose=PROFILE` 업로드를 마친 뒤, `complete` 응답의 `url`을 보냅니다. 클라이언트는 512×512px 정사각형 webp(인코딩할 수 없으면 JPEG)로 만들어 올립니다 ([image-policy.md](../policy/image-policy.md) "제한값").
 
 ### 요청
 

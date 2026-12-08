@@ -12,6 +12,7 @@
 - `spec/policy/image-policy.md` — Data 포스터 키 `concerts/posters/data/{concert_id}/{UUID}.{ext}`, Data 포스터 GIF 허용, 연결 규칙, 공개 순서(①지금 배포 ②앱 출시 ③2027-01-09 자동 공개), 관리자 프로필 사진 삭제
 - `spec/data/pipeline.md`·`spec/data/scheduler.md`·`spec/data/collectors/kopis.md` — 포스터 R2 이전(수집 직후 복사, 매일 04:50 `run_poster_migrate` 재시도, CLI `migrate-posters` 백필), `styurls` 수집 중단
 - `spec/infra/deployment.md` — Data 레포 R2 Secrets 5개
+- `spec/policy/image-policy.md`·`spec/api/auth.md`·`spec/client/post-content.md`·`spec/policy/ux-policy.md` — Run 2 리뷰 반영: 프로필 사진은 webp 인코딩 불가 시 JPEG, 사진 넣는 위치(커서가 있는 최상위 블록 뒤·빈 문단이면 그 자리), 사진 폭 단위(웹 px·앱 dp), 프로필 사진은 게시글 목록에 표시하지 않음
 - `spec/data/pipeline.md`·`spec/data/scheduler.md` — Data#97 리뷰 반영: 이전 대상에서 빈 문자열 `poster_url` 제외, 다운로드 타임아웃은 연결부터 끝까지 합계 30초, `image/jpg`를 jpeg로 취급
 - `spec/api/uploads.md`·`spec/api/auth.md`·`spec/infra/deployment.md` — 회원 사진 업로드 공개 시각 `IMAGE_USER_UPLOAD_OPEN_AT`(기본 2027-01-09 00:00 KST): 전에는 `PROFILE`·`POST` 발급 403 `UPLOAD_NOT_OPEN`, `GET /api/auth/me`에 `imageUploadEnabled`
 - `spec/features.md`·`spec/policy/ux-policy.md` — CON-02 포스터 출처·상세 이미지 제거, AUTH-02 프로필 사진, 이미지 처리 표에 프로필·게시글 사진
