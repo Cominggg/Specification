@@ -104,7 +104,7 @@ concert_artist 존재
 |------|------|
 | 시점 | ① 신규 공연 저장 직후(`save_concerts`에서 새로 넣은 행, 배치·단건 수집 모두) ② 매일 04:50 `run_poster_migrate`가 남은 공연 재시도 ③ 기존 공연 백필은 CLI `migrate-posters` 1회 |
 | 대상 | `poster_url IS NOT NULL AND poster_url <> '' AND poster_url NOT LIKE '{IMAGE_PUBLIC_BASE_URL}/%'`. 상태 무관(숨김 포함) |
-| 내려받기 | `http://(www.)kopis.or.kr/`은 `https://kopis.or.kr/`로 바꿔 요청. 연결부터 다운로드 끝까지 합계 30초(넘으면 실패), 리다이렉트 따라감. 응답 `Content-Type`이 `image/jpeg`(`image/jpg`도 jpeg로 취급)·`image/png`·`image/webp`·`image/gif`가 아니거나 10MB를 넘으면 실패 |
+| 내려받기 | `http://(www.)kopis.or.kr/`은 `https://kopis.or.kr/`로 바꿔 요청. `User-Agent`를 지정해 요청(KOPIS는 `python-requests` 기본 UA에 400을 준다). 연결부터 다운로드 끝까지 합계 30초(넘으면 실패), 리다이렉트 따라감. 응답 `Content-Type`이 `image/jpeg`(`image/jpg`도 jpeg로 취급)·`image/png`·`image/webp`·`image/gif`면 그 형식으로 저장. `application/octet-stream`이면 파일 시그니처(JPEG·PNG·GIF·WebP)로 형식을 정하고, 판별되지 않으면 실패(KOPIS `.jfif` 포스터가 octet-stream으로 옴). 그 밖의 형식이거나 10MB를 넘으면 실패 |
 | 저장 | 키 `concerts/posters/data/{concert_id}/{UUID}.{ext}`(`ext`는 `Content-Type` 기준 jpg·png·webp·gif), `Content-Type` 그대로, 바이트는 바꾸지 않음 |
 | DB 갱신 | `UPDATE concert SET poster_url = :new WHERE id = :id AND poster_url = :old`. 0건이면(그 사이 관리자가 바꿈) 방금 올린 객체를 지운다 |
 | 실패 | `poster_url`은 원본 URL 그대로 두고 다음 날 재시도. 404·410·허용 밖 형식처럼 다시 해도 안 될 실패도 로그만 남긴다(매일 다시 시도해도 비용이 작아 따로 기록하지 않음) |
