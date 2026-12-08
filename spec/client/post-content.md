@@ -79,7 +79,7 @@
 | 언급 카드 attrs 위반 (필수 attr 누락, 타입 불일치, 허용 밖 `entityType`, `TRACK` 외 카드의 `releaseGroupId` 값) | 400 `CONTENT_INVALID_FORMAT` |
 | 고유 언급 카드 10개 초과 (게시글만) | 400 `CONTENT_INVALID_FORMAT` |
 | `image` attrs 위반 (필수 attr 누락, 타입 불일치, `width`·`height` 1 미만), 사진 10장 초과, 같은 `src` 중복 | 400 `CONTENT_INVALID_FORMAT` |
-| `src`가 쓸 수 없는 업로드 (공개 이미지 도메인이 아님, 없는 업로드, 다른 회원의 업로드, `purpose` 불일치, 다른 글·공지에 연결됨, 완료되지 않음) | 400 `CONTENT_IMAGE_INVALID` |
+| `src`가 쓸 수 없는 업로드 (공개 이미지 도메인이 아님, 쿼리·프래그먼트가 붙음, 없는 업로드, 다른 회원의 업로드, `purpose` 불일치, 다른 글·공지에 연결됨, 완료되지 않음, 공개 시각 전 새 `POST` 업로드) | 400 `CONTENT_IMAGE_INVALID` |
 | 허용 밖 attrs 키 (예: `orderedList.type`, `link.target`) | BE가 저장 전에 지움 (오류 아님) |
 | `text` 외 노드에 붙은 `marks` (예: 굵게 구간 안의 `hardBreak`) | BE가 저장 전에 지움 (오류 아님) |
 

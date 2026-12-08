@@ -94,7 +94,7 @@ PENDING ──(PUT + complete)──▶ COMPLETED ──(도메인 연결)──
 방침·약관 v1.3 시행일(2027-01-09) 전에는 회원의 프로필 사진·게시글 사진을 받지 않는다. 막는 곳은 업로드 발급 하나다.
 
 - BE 설정 `IMAGE_USER_UPLOAD_OPEN_AT`(KST, 기본값 `2027-01-09T00:00:00`, `Asia/Seoul` 기준 비교) 전에는 `POST /api/uploads`의 `PROFILE`·`POST`를 403 `UPLOAD_NOT_OPEN`으로 거부한다. 관리자용 `NOTICE`·`CONCERT_POSTER`는 바로 쓸 수 있다
-- 게시글 사진·프로필 사진은 그 업로드 URL이 있어야 연결되므로, 게시글·프로필 API에는 따로 검사를 두지 않는다
+- 공개 전에 만들어진 `PROFILE`·`POST` 업로드(배포 전 발급분 등)도 막기 위해, 새로 연결할 때도 공개 시각을 검사한다. 공개 전이면 게시글·공지는 `CONTENT_IMAGE_INVALID`, 프로필은 `PROFILE_IMAGE_INVALID`. 이미 연결된 사진은 통과
 - `GET /api/auth/me`의 `imageUploadEnabled`가 `true`일 때만 웹·앱이 프로필 사진 등록과 게시글 사진 넣기 버튼을 보여 준다. 공개 시각이 지나면 배포 없이 열린다
 - 공개 뒤 문제가 생기면 공개 시각을 먼 미래로 바꾸고 BE를 재배포해 새 업로드만 막는다(이미 올린 사진은 계속 보임)
 

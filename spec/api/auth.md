@@ -374,7 +374,7 @@ Cookie에서 Refresh Token 자동 추출 (별도 바디 없음).
 | 코드 | 상태 코드 | 설명 |
 |------|-----------|------|
 | `INVALID_INPUT` | 400 | `imageUrl` 누락·공백 |
-| `PROFILE_IMAGE_INVALID` | 400 | 쓸 수 없는 업로드 (공개 이미지 도메인이 아님, 없는 업로드, 다른 회원의 업로드, `purpose`가 `PROFILE`이 아님, 완료되지 않았거나 이미 다른 곳에 연결됨) |
+| `PROFILE_IMAGE_INVALID` | 400 | 쓸 수 없는 업로드 (공개 이미지 도메인이 아님, 없는 업로드, 다른 회원의 업로드, `purpose`가 `PROFILE`이 아님, 완료되지 않았거나 이미 다른 곳에 연결됨, 공개 시각 전) |
 | `FORBIDDEN` | 403 | 가입 미완료(PENDING) 회원 |
 | `USER_SUSPENDED` | 403 | 정지 중인 회원. 에러 응답에 `suspendedUntil`·`reason` 포함 |
 | `USER_NOT_FOUND` | 404 | 탈퇴한 회원 |
