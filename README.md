@@ -11,7 +11,7 @@
   <br />
 
   ![Status](https://img.shields.io/badge/status-In_Review-yellow?style=flat-square)
-  ![Latest Spec](https://img.shields.io/badge/latest_spec-2026--09--15-blue?style=flat-square)
+  ![Latest Spec](https://img.shields.io/badge/latest_spec-2026--12--17-blue?style=flat-square)
   [![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)](LICENSE)
 
   <br />
@@ -60,8 +60,8 @@
 | [spec/policy/constraints.md](spec/policy/constraints.md) | 제약 사항 및 리스크 |
 | [spec/data/erd.md](spec/data/erd.md) | 데이터베이스 구조 (ERD) |
 | [spec/data/](spec/data/) | 데이터 수집 파이프라인 명세 (개요·스케줄러·매칭 로직·예외 처리·수집기별 상세) |
-| [spec/admin/features.md](spec/admin/features.md) | 관리자 기능 명세 (ADM-xx) |
-| [spec/infra.md](spec/infra.md) | 인프라 구성 개요 |
+| [spec/features-admin.md](spec/features-admin.md) | 관리자 기능 명세 (ADM-xx) |
+| [spec/infra/_index.md](spec/infra/_index.md) | 인프라 구성 개요 |
 | [spec/infra/](spec/infra/) | 아키텍처·배포 파이프라인 상세 |
 | [spec/legal/](spec/legal/) | 법적 문서 (이용약관·개인정보처리방침·마케팅 수신 동의) |
 | [CHANGELOG.md](CHANGELOG.md) | 명세 변경 이력 |
@@ -82,7 +82,7 @@
 | `REL` | 음악 발매 | 앨범·싱글·EP 조회, 상세, 전체 목록, 검색 |
 | `POST` | 게시판 | 게시글 CRUD, 공연·아티스트·음악(발매/트랙) 인라인 멘션, 추천, 댓글, 엔티티별 백링크, 통합 검색, 인기 게시글·트렌딩 태그 |
 | `INQ` | 데이터 문의 | 공연·아티스트·셋리스트 정보 문의, 내 문의 내역 |
-| `ADM` | 관리자 | [spec/admin/features.md](spec/admin/features.md) 별도 관리 — 아티스트/공연 수동 관리, 검토 큐, 파이프라인 트리거 |
+| `ADM` | 관리자 | [spec/features-admin.md](spec/features-admin.md) 별도 관리 — 아티스트/공연 수동 관리, 검토 큐, 파이프라인 트리거 |
 
 > `POST-01~09`는 이슈 #116(`feat/#116-post-board`)에서 구현된 커뮤니티 게시판이며, `ART-05`(아티스트 전용 게시판·P2·댓글 없음)와는 별개 기능입니다.
 

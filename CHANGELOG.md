@@ -1,3 +1,11 @@
+## 2026-12-17
+
+> 명세 디렉터리 구조 정리. 내용 변경 없음.
+
+- `spec/infra.md` → `spec/infra/_index.md` — 인프라 개요를 `spec/api/_index.md`처럼 폴더 안으로 옮기고 상세 문서 링크를 같은 폴더 기준으로 수정. 최신 명세 날짜 2026-12-08로 갱신
+- `spec/admin/features.md` → `spec/features-admin.md` — 파일 하나뿐인 `admin/` 폴더를 없애고 `features.md` 옆으로 이동
+- `README.md`·`CLAUDE.md` — 옮긴 경로 반영, README `latest_spec` 배지 갱신, 로고를 G2 심볼 타일로 교체
+
 ## 2026-12-07 (2)
 
 > 이미지 스토리지 도입 Run 2(이미지 적용) 계약. 결정 기록 Specification#5. 구현 전 계약을 먼저 반영한다. 회원 사진 업로드는 방침·약관 v1.3 시행일(2027-01-09) 0시에 서버 설정으로 자동 공개한다(G1 결정).
