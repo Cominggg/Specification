@@ -315,7 +315,7 @@
 | `endDate` | String | N | 종료일 (`YYYY-MM-DD`) |
 | `venueName` | String | N | 공연장명 |
 | `posterUrl` | String | N | 포스터 이미지 URL. 생략·`null`이면 기존 유지, `""`이면 삭제. [포스터 URL 규칙](#포스터-url-규칙) |
-| `imageUrls` | String[] | N | **deprecated.** 보내도 무시한다. 기존 `concert_image` 행은 그대로 두고 응답에도 쓰지 않는다 |
+| `imageUrls` | String[] | N | **deprecated.** 보내도 무시한다. `concert_image` 테이블은 삭제됐다(V51). 응답에도 쓰지 않는다 |
 | `price` | String | N | 가격 정보 |
 | `ticketOpenAt` | String? | N | 티켓 오픈 일시 (ISO 8601 datetime, 예: `2026-06-20T10:00:00`). `null` 또는 필드 생략 시 기존 값이 `null`로 초기화됨 (다른 필드와 달리 null-reset 지원) |
 | `bookingLinks` | Object[] | N | 예매처 링크 목록. `null`이면 기존 링크 유지, `[]`이면 전체 삭제 |
