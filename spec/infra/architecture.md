@@ -113,6 +113,7 @@
 | 버킷 | `coming-images` (운영), `coming-images-dev` (로컬·개발). 위치 힌트 `apac`(보장 아님 — 생성 후 버킷 설정의 Bucket details에서 위치 확인, 같은 이름으로 다시 만들면 처음 위치 유지) |
 | 공개 도메인 | `img.comingg.com` → 버킷 자체 도메인 연결 (DNS는 Cloudflare). `r2.dev` 공개 URL은 끔 |
 | 쓰기 | 클라이언트가 BE가 발급한 presigned PUT URL로 직접 업로드 (앱 서버를 거치지 않음). Data는 자체 API 토큰으로 수집 포스터 저장 |
+| 호출 타임아웃 | BE의 R2 호출은 1회당 최대 15초(시도별 10초). 초과·연결 실패는 `UPLOAD_STORAGE_UNAVAILABLE`(503)로 변환 |
 | API 토큰 | BE용·Data용을 분리 (둘 다 해당 버킷 Object Read & Write) |
 | CORS | PUT 허용 출처: `https://www.comingg.com`, 로컬 개발 출처. 허용 헤더 `Content-Type` |
 | 캐시 | `img.comingg.com` 캐시 규칙 Edge TTL 7일 (객체 키가 UUID라 내용 불변). 삭제한 객체는 TTL 동안 캐시에 남을 수 있음 — 퍼지 안 함, 권리자 즉시 차단 요청만 대시보드 수동 퍼지 |
