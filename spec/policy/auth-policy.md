@@ -52,6 +52,7 @@
 | POST | `/api/admin/concerts` |
 | PUT | `/api/admin/concerts/{id}` |
 | POST | `/api/admin/concerts/{id}/artists` |
+| POST | `/api/uploads`(`purpose=CONCERT_POSTER`만), `/api/uploads/{uploadId}/complete`(봇이 시작한 업로드만) |
 
 ## PENDING 역할 정책
 

@@ -1,12 +1,13 @@
 ## 2026-12-21
 
-> 수집 봇 공연·아티스트 직접 등록 계약. 결정 기록 Specification#6. 구현 전 계약을 먼저 반영한다. 포스터 업로드는 보류.
+> 수집 봇 공연·아티스트 직접 등록 계약. 결정 기록 Specification#6. 구현 전 계약을 먼저 반영한다.
 
-- `spec/policy/auth-policy.md` — "수집 봇 인증" 추가: `X-Bot-Key`, `BOT_API_KEY_HASH`, 봇 계정, 긴급 차단, 허용 API 11개
-- `spec/data/collector-bot.md` — 신규. 등록 조건과 순서, 등록·수정 후 보고 규칙, 수정할 때 주의할 점
+- `spec/policy/auth-policy.md` — "수집 봇 인증" 추가: `X-Bot-Key`, `BOT_API_KEY_HASH`, 봇 계정, 긴급 차단, 허용 API 13개(포스터 업로드 2개 포함)
+- `spec/data/collector-bot.md` — 신규. 등록 조건과 순서, 정보·포스터 출처, 등록·수정 후 보고 규칙, 수정할 때 주의할 점
 - `spec/data/scheduler.md` — KOPIS 공연과 기존 공연의 연결 규칙을 공연명·기간 완전 일치로 좁히고 제외·취소 공연 제외, 중복 의심 알림 추가
 - `spec/data/erd.md` — V52: `concert.created_by`, 수집 봇 계정
 - `spec/api/_index.md`·`spec/api/admin.md`·`spec/api/pipeline.md` — 봇 호출 가능 API 표시, 회원 목록 `provider`에 `service`
+- `spec/api/uploads.md`·`spec/policy/image-policy.md` — 수집 봇은 `CONCERT_POSTER` 업로드만 허용, 봇 포스터 연결 규칙
 - `spec/infra/deployment.md` — Backend secret `BOT_API_KEY_HASH`
 - `spec/policy/constraints.md` — "KOPIS 단독 사용" 문구 수정
 - 코드와 다르던 설명 정정: 공연 상태 갱신·신규 공연 탐지 시각과 방식(`scheduler.md`·`pipeline.md`·`features.md`·`kopis.md`), KOPIS 단건 수집 결과(`api/pipeline.md`·`matchers.md`), ADM-03 구현 상태(`features-admin.md`)

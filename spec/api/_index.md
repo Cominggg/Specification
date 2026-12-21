@@ -214,8 +214,8 @@ ADMIN 전용 엔드포인트는 일반 사용자 접근 시 `403` 반환합니�
 ### 이미지 업로드
 | 메서드 | 엔드포인트 | 인증 |
 |--------|------------|------|
-| POST | `/api/uploads` | 필요 (`CONCERT_POSTER`·`NOTICE`는 ADMIN) |
-| POST | `/api/uploads/{uploadId}/complete` | 필요 |
+| POST | `/api/uploads` | 필요 (`NOTICE`는 ADMIN, `CONCERT_POSTER`는 ADMIN·BOT. BOT은 `CONCERT_POSTER`만) |
+| POST | `/api/uploads/{uploadId}/complete` | 필요 (BOT 포함) |
 
 ### 관리자 (ROLE_ADMIN)
 | 메서드 | 엔드포인트 | 인증 |

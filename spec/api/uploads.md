@@ -20,7 +20,7 @@
 
 ### 요청
 
-인증 필요. `purpose`가 `CONCERT_POSTER`·`NOTICE`면 ADMIN.
+인증 필요. `NOTICE`는 ADMIN, `CONCERT_POSTER`는 ADMIN과 수집 봇(`ROLE_BOT`)만. 수집 봇은 `CONCERT_POSTER`만 요청할 수 있다.
 
 **Request Body** (`application/json`)
 
@@ -57,7 +57,7 @@
 | `INVALID_INPUT` | 400 | 필드 누락, `purpose` 허용 밖 값, `size` 1 미만 |
 | `UPLOAD_CONTENT_TYPE_NOT_ALLOWED` | 400 | `contentType`이 허용 형식이 아님 |
 | `UPLOAD_SIZE_EXCEEDED` | 400 | `size`가 `purpose`별 상한 초과 |
-| `FORBIDDEN` | 403 | ADMIN 전용 `purpose`를 일반 회원이 요청 |
+| `FORBIDDEN` | 403 | ADMIN 전용 `purpose`를 일반 회원이 요청, 수집 봇이 `CONCERT_POSTER` 밖의 `purpose`를 요청 |
 | `UPLOAD_NOT_OPEN` | 403 | 공개 시각(`IMAGE_USER_UPLOAD_OPEN_AT`, 기본 2027-01-09 00:00 KST) 전에 `PROFILE`·`POST`를 요청 ([image-policy.md](../policy/image-policy.md) "공개 순서") |
 | `USER_SUSPENDED` | 403 | 정지 회원 |
 | `UPLOAD_LIMIT_EXCEEDED` | 429 | 회원별 발급 한도 초과 (최근 24시간 100건) |
@@ -77,7 +77,7 @@
 
 ### 요청
 
-인증 필요. 업로드를 시작한 회원만 호출할 수 있다.
+인증 필요. 업로드를 시작한 회원(수집 봇 포함)만 호출할 수 있다.
 
 ### 응답
 

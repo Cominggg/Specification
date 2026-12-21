@@ -20,7 +20,7 @@
 | 프로필 사진 | `profiles/{yyyy}/{MM}/{UUID}.{ext}` | 회원 (`purpose=PROFILE`) |
 | 게시글 사진 | `posts/{yyyy}/{MM}/{UUID}.{ext}` | 회원 (`purpose=POST`) |
 | 공지 사진 | `notices/{yyyy}/{MM}/{UUID}.{ext}` | 관리자 (`purpose=NOTICE`) |
-| 공연 포스터 (관리자 업로드) | `concerts/posters/{yyyy}/{MM}/{UUID}.{ext}` | 관리자 (`purpose=CONCERT_POSTER`) |
+| 공연 포스터 (관리자·수집 봇 업로드) | `concerts/posters/{yyyy}/{MM}/{UUID}.{ext}` | 관리자, 수집 봇 (`purpose=CONCERT_POSTER`) |
 | 공연 포스터 (수집·백필) | `concerts/posters/data/{concert_id}/{UUID}.{ext}` | Data 파이프라인 ([pipeline.md](../data/pipeline.md) "포스터 R2 이전") |
 | 스테이징 (업로드 중) | `incoming/{UUID}` — presigned PUT 대상. 공개 도메인에서 차단(WAF). complete 때 검증 후 최종 키로 옮기고 삭제. 정리 배치가 24시간 지난 스테이징 객체도 지운다 | 회원·관리자 |
 
@@ -35,7 +35,7 @@
 | 회원 업로드 (`PROFILE`·`POST`) | 클라이언트는 원본 20MB 초과 파일을 거부하고, 긴 변 2048px·품질 0.85로 다시 인코딩해 **2MB 이하**로 올린다(넘으면 품질을 낮춰 한 번 더 시도). 서버 상한 2MB |
 | 프로필 사진 | 클라이언트가 512×512px 정사각형으로 자르고 줄여 webp로 올린다. 브라우저가 webp로 인코딩하지 못하면(일부 Safari) JPEG로 올린다 |
 | 게시글 사진 | 게시글 1개당 최대 10장. 업로드 1건은 게시글 1개에만 연결할 수 있다 (다른 글·다른 회원의 업로드 URL 거부) |
-| 관리자 업로드 (`NOTICE`·`CONCERT_POSTER`) | 원본 그대로, 서버 상한 10MB |
+| 관리자·수집 봇 업로드 (`NOTICE`는 관리자만, `CONCERT_POSTER`) | 원본 그대로, 서버 상한 10MB |
 | 발급 한도 | 회원별 최근 24시간 100건. 회원별 총 저장 용량 상한은 두지 않는다 (R2 사용량 알림으로 감시) |
 | 업로드 불가 회원 | 정지 회원(`USER_SUSPENDED`), 가입 미완료 회원(`FORBIDDEN`) |
 | presigned URL 유효 시간 | 10분 |
@@ -84,7 +84,7 @@ PENDING ──(PUT + complete)──▶ COMPLETED ──(도메인 연결)──
 | 프로필 사진 | 본인의 `PROFILE`, `COMPLETED` | `PUT /api/auth/me/profile-image` ([auth.md](../api/auth.md)) |
 | 게시글 사진 | 작성자 본인의 `POST`, `COMPLETED` 또는 이 글에 `ATTACHED` | `POST·PATCH /api/posts` 본문 `image` 노드 ([post-content.md](../client/post-content.md) "사진") |
 | 공지 사진 | 저장하는 관리자 본인의 `NOTICE`(`COMPLETED`), 또는 이 공지에 `ATTACHED` | `POST·PATCH /api/admin/notices` |
-| 공연 포스터 | 요청한 관리자 본인의 `CONCERT_POSTER`, `COMPLETED` | `POST·PUT /api/admin/concerts` `posterUrl` ([admin.md](../api/admin.md) "포스터 URL 규칙") |
+| 공연 포스터 | 요청한 관리자 또는 수집 봇 본인의 `CONCERT_POSTER`, `COMPLETED` | `POST·PUT /api/admin/concerts` `posterUrl` ([admin.md](../api/admin.md) "포스터 URL 규칙") |
 
 - 도메인 API는 URL을 `IMAGE_PUBLIC_BASE_URL` + 객체 키로 풀어 `image_upload.object_key`로 업로드를 찾는다. 공개 이미지 도메인이 아니거나 기록이 없으면 거부한다(공연 포스터의 "현재 저장된 값과 같은 URL"만 예외).
 - 업로드 1건은 대상 1곳에만 연결된다. 같은 업로드를 동시에 두 곳에 연결하는 요청은 하나만 성공한다 (`status`·`target`을 조건으로 갱신).
@@ -113,6 +113,7 @@ PENDING ──(PUT + complete)──▶ COMPLETED ──(도메인 연결)──
 - Coming 자체 홍보물(광고, 앱스토어 스크린샷, 배너, 푸시 이미지)에는 쓰지 않는다. 포스터 속 출연자 초상은 부정경쟁방지법 제2조 제1호 (타)목 대상이 될 수 있다.
 - 포스터 위에 배지를 얹거나, 블러 배경으로 쓰거나, 모양을 바꿔 자르지 않는다.
 - 권리자가 삭제를 요청하면 즉시 노출을 멈춘다 (관리자가 포스터 삭제).
+- 수집 봇이 올리는 포스터의 출처와 기록 규칙은 [collector-bot.md](../data/collector-bot.md) "포스터"를 따른다.
 - 공연 상세 이미지(KOPIS `styurls`)는 수집·저장·노출하지 않는다.
 
 ## 쓰지 않는 이미지
