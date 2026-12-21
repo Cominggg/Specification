@@ -107,9 +107,11 @@
 | `UPLOAD_OBJECT_MISSING` | 400 | R2에 파일이 없음 (PUT 전이거나 실패) |
 | `UPLOAD_SIZE_EXCEEDED` | 400 | 실제 파일이 `purpose`별 상한 초과. 객체는 삭제된다 |
 | `UPLOAD_CONTENT_TYPE_NOT_ALLOWED` | 400 | 파일 시그니처가 시작 때 선언한 `contentType`과 다르거나, 구조가 깨져 확인할 수 없음. 객체는 삭제된다 |
+| `UPLOAD_STORAGE_UNAVAILABLE` | 503 | 이미지 저장소 일시 장애(타임아웃·연결 실패). 업로드 상태는 그대로라 같은 `uploadId`로 다시 호출하면 된다. 메시지: "이미지 저장소에 일시적으로 연결할 수 없습니다. 잠시 후 다시 시도해주세요." |
 
 ### 비고
 
 - 이미 완료된 업로드를 다시 호출하면 같은 응답을 돌려준다(멱등).
 - 서버는 스테이징 객체를 `purpose`별 상한까지만 읽어 시그니처로 형식을 확인하고, 위치 정보 등 메타데이터를 다시 인코딩하지 않고 잘라낸 뒤 최종 키에 쓴다. 제거 대상: JPEG APP1(EXIF·XMP)·APP13(IPTC)·COM·APP2 MPF와 EOI 뒤 데이터(스캔 사이 포함), PNG `eXIf`·텍스트 청크와 IEND 뒤 데이터, WebP `EXIF`·`XMP ` 청크. JPEG의 EXIF 방향값이 1이 아니면 방향값만 담은 최소 APP1을 다시 넣는다. APP0·ICC(APP2)·APP14는 남긴다. 클라이언트도 올리기 전에 메타데이터를 제거한다 ([image-policy.md](../policy/image-policy.md) "메타데이터").
+- 서버는 R2 호출 1회당 최대 15초(시도별 10초)에서 끊는다. complete는 R2를 최대 3번 호출하므로 클라이언트 complete 타임아웃은 45초보다 길게 둔다.
 - 완료된 업로드도 도메인에 연결되지 않으면 시작 시각부터 24시간 뒤 삭제된다.
