@@ -442,3 +442,7 @@
 
 - `spec/api/releases.md` — `tracks[].length_ms` → `tracks[].lengthMs` (camelCase 통일)
 - `spec/api/admin.md` — `POST /api/admin/concerts`, `PUT /api/admin/concerts/{id}/state` status 영어 통일
+- `spec/api/uploads.md` — complete에 `UPLOAD_STORAGE_UNAVAILABLE`(503) 에러 추가, R2 호출 타임아웃(1회 15초)과 클라이언트 complete 타임아웃 45초 초과 권장 비고
+- `spec/data/erd.md` — V51: `concert_image` 테이블 삭제 (CREATE 블록·설명 행 제거, FK 안내·변경 이력 수정)
+- `spec/api/admin.md`·`spec/api/concerts.md`·`spec/data/pipeline.md`·`spec/data/collectors/kopis.md` — `concert_image` 문구를 테이블 삭제에 맞게 수정 (`imageUrls`는 deprecated·빈 배열로 유지)
+- `spec/infra/architecture.md` — R2 표에 호출 타임아웃 추가
