@@ -31,7 +31,7 @@ GET /openApi/restful/pblprfr/{kopis_id}?service={key}
 응답 XML: `<dbs><db>{목록 필드} + <poster/><pcseguidance/><visit/><styurls><styurl/>...</styurls></db></dbs>`
 
 - `pcseguidance` → `price`, `poster` → `poster_url`, `visit` → 내한 여부(`"Y"`/그 외)
-- `styurls/styurl[]`는 읽지 않는다. 공연 상세 이미지는 수집·저장하지 않는다 (2026-12 기능 제거, Specification#5). `concert_image`에 쓰지 않는다
+- `styurls/styurl[]`는 읽지 않는다. 공연 상세 이미지는 수집·저장하지 않는다 (2026-12 기능 제거, Specification#5). `concert_image` 테이블은 V51에서 삭제됐다
 - `poster`는 저장 직후 R2로 복사한다 ([pipeline.md](../pipeline.md) "포스터 R2 이전")
 
 ## 함수별 로직
