@@ -112,7 +112,7 @@ concert_artist 존재
 | 속도 | 1건씩 순차, 건 사이 0.2초 |
 | 자격 증명 | Data 전용 R2 토큰(버킷 `coming-images` Object Read & Write). 환경 변수 `R2_ACCOUNT_ID`·`R2_ACCESS_KEY_ID`·`R2_SECRET_ACCESS_KEY`·`R2_BUCKET`·`IMAGE_PUBLIC_BASE_URL` ([deployment.md](../infra/deployment.md)). 없으면 복사를 건너뛰고 경고 로그만 남긴다(수집 자체는 계속) |
 
-- `concert_image`(공연 상세 이미지)는 더 이상 쓰지 않는다. 수집하지 않고 기존 행도 R2로 옮기지 않는다.
+- 공연 상세 이미지(`concert_image` 테이블은 V51에서 삭제)는 수집하지 않는다.
 - 게시글 본문 언급 카드 `thumbnailUrl`에 이미 저장된 원본 포스터 URL은 바꾸지 않는다 (Specification#5 보류).
 
 ### ⑦ 관리자 검색·단건 수집 (내부 API 트리거)
