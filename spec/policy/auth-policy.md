@@ -24,6 +24,35 @@
 | 계정 정지 | 정지 처리 시 해당 사용자의 모든 세션(Refresh Token)을 삭제한다. 이미 발급된 Access Token은 만료(최대 30분)까지 유효할 수 있다. |
 | 전체 기기 로그아웃 | 제공하지 않는다. |
 
+## 수집 봇 인증
+
+> 2026-12-21 결정([Specification#6](https://github.com/Cominggg/Specification/issues/6)). 등록·수정 절차는 [collector-bot.md](../data/collector-bot.md).
+
+| 항목 | 내용 |
+|------|------|
+| 요청 | `X-Bot-Key: {키}` 헤더. `Authorization` 헤더와 함께 보내지 않는다 |
+| 확인 | 키의 SHA-256(소문자 16진수)을 환경 변수 `BOT_API_KEY_HASH`와 상수 시간으로 비교하고, 봇 계정이 `ACTIVE`인지 요청마다 DB에서 확인한다. 둘 다 맞으면 봇 계정의 회원 번호와 `ROLE_BOT` 권한으로 인증한다 |
+| 실패 | 키가 틀리거나, 환경 변수가 비어 있거나, 봇 계정이 `ACTIVE`가 아니면 비로그인 요청으로 처리한다. 인증이 필요한 API는 `UNAUTHORIZED`(401) |
+| 봇 계정 | `user` 1행(`provider=service`, `provider_id=collector-bot`, `role=USER`, 이메일·닉네임 없음). 소셜 로그인으로 들어갈 수 없고 토큰을 발급하지 않는다. `ROLE_BOT`은 DB 역할이 아니라 키 인증에만 붙는 권한이다 |
+| 긴급 차단 | 관리자가 봇 계정을 정지한다(`POST /api/admin/users/{id}/suspension`). 다음 요청부터 막히고, 정지 기간이 지나도 관리자가 정지를 해제할 때까지 막힌다. 대리 탈퇴는 계정을 되살릴 수 없으므로 쓰지 않는다 |
+| 키 교체 | 정기 교체는 하지 않는다. 유출이 의심되면 봇 계정을 정지하고, 새 해시를 등록해 Backend를 다시 배포한 뒤 정지를 해제한다 |
+| 키 보관 | 원문은 봇 실행 환경의 비밀 저장소에만 둔다. 레포, 이슈, 로그, 봇 프롬프트에 남기지 않는다 |
+
+### 허용 API
+
+`ROLE_BOT`은 아래 API만 호출할 수 있다. 비로그인 공개 API는 그대로 쓸 수 있고, 그 밖의 인증 필요 API는 `FORBIDDEN`(403)이다.
+
+| 메서드 | 엔드포인트 |
+|--------|------------|
+| GET | `/api/admin/artists`, `/api/admin/artists/{id}` |
+| PUT | `/api/admin/artists/{id}` |
+| GET | `/api/admin/data/search/artists` |
+| POST | `/api/admin/data/collect/artists` |
+| GET | `/api/admin/concerts/pending`, `/api/admin/concerts/excluded`, `/api/admin/concerts/{id}` |
+| POST | `/api/admin/concerts` |
+| PUT | `/api/admin/concerts/{id}` |
+| POST | `/api/admin/concerts/{id}/artists` |
+
 ## PENDING 역할 정책
 
 소셜 로그인 결과에 따라 아래와 같이 분기한다.

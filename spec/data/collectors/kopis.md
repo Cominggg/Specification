@@ -58,7 +58,7 @@ GET ...?shprfnm={title}&stdate=20200101&eddate={오늘+365일}&cpage=1&rows=20
 
 ### `collect_by_id(kopis_id: str) -> Optional[dict]`
 
-단건 전체 필드(목록+상세 통합) 조회. 데이터 없음(`<db>` 태그 없음) 또는 `ET.ParseError` 시 `None` 반환(재시도 없음). `run_concert_status_update`(활성 공연 상태 갱신)와 `collect_and_save_concert`(단건 등록) 양쪽에서 사용.
+단건 전체 필드(목록+상세 통합) 조회. 데이터 없음(`<db>` 태그 없음) 또는 `ET.ParseError` 시 `None` 반환(재시도 없음). `collect_and_save_concert`(단건 등록)에서 사용.
 
 ### `_fetch_and_merge(concert: dict) -> Optional[dict]`
 

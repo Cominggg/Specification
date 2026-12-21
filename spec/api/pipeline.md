@@ -1,6 +1,6 @@
 # BE↔Data 파이프라인 연동 API (ROLE_ADMIN)
 
-관리자가 Data 파이프라인과 직접 연동하는 엔드포인트입니다. 모든 엔드포인트는 `ROLE_ADMIN` 권한이 필요합니다.
+관리자가 Data 파이프라인과 직접 연동하는 엔드포인트입니다. 모든 엔드포인트는 `ROLE_ADMIN` 권한이 필요합니다. 아티스트 검색과 아티스트 수집은 수집 봇(`ROLE_BOT`)도 호출할 수 있습니다.
 
 BE는 `DataPipelineClient`(WebClient)를 통해 Data 파이프라인 내부 API를 호출하며, `X-Internal-Secret` 헤더로 인증합니다.
 
@@ -163,7 +163,7 @@ Data 응답은 snake_case로 받아 BE 응답에서는 camelCase로 내보낸다
 | `matchedArtists` | Array? | 매칭된 아티스트 목록 (빈 배열이어도 success: true 가능) |
 | `matchedArtists[].artistId` | Long | BE DB 아티스트 ID |
 | `matchedArtists[].name` | String | 아티스트명 |
-| `reason` | String? | 스킵 사유 (`success: false`일 때, 예: `not_touring`, `no_alias_match`) |
+| `reason` | String? | 스킵 사유 (`success: false`일 때, 예: `duplicate_title`) |
 
 ### 에러
 
@@ -178,8 +178,9 @@ Data 응답은 snake_case로 받아 BE 응답에서는 camelCase로 내보낸다
 ### 비고
 
 - Data 파이프라인이 동기적으로 처리하여 수집 결과를 즉시 반환
-- 내한 공연이 아니거나 alias 매칭 실패 시 `success: false`, DB 저장 없음
-- 수집 성공 시 공연은 `PENDING` 상태로 저장됨
+- 내한 여부·alias 매칭과 관계없이 저장한다. 매칭된 아티스트가 없으면 `matchedArtists`가 빈 배열
+- 공연은 `PENDING`을 거치지 않고 KOPIS 공연 상태로 저장된다
+- 공연명·시작일·종료일이 모두 같은 KOPIS 미연결 공연이 있으면 그 공연에 연결하고 `success: false`, `reason: duplicate_title` ([scheduler.md](../data/scheduler.md) "기존 공연과의 연결")
 
 ---
 

@@ -29,7 +29,7 @@ re.sub(r"\W+", " ", text.lower()).strip()
 has_match(concert_raw, aliases) -> bool
 ```
 
-`concert_raw["prfnm"]`(KOPIS 원시 필드)에 대해 `_phrase_match_title()` 결과가 비어있지 않은지만 확인. **저장 전 필터링 전용** — `run_new_concert_collect`·`collect_and_save_concert`에서 alias 매칭이 되는 공연만 DB에 저장하기 위해 사용한다. 비매칭 공연은 이 시점에서 완전히 버려지며 별도 검토 큐로 가지 않는다.
+`concert_raw["prfnm"]`(KOPIS 원시 필드)에 대해 `_phrase_match_title()` 결과가 비어있지 않은지만 확인. **저장 전 필터링 전용** — `run_new_concert_collect`에서 alias 매칭이 되는 공연만 DB에 저장하기 위해 사용한다(단건 수집 `collect_and_save_concert`는 매칭과 관계없이 저장). 비매칭 공연은 이 시점에서 완전히 버려지며 별도 검토 큐로 가지 않는다.
 
 ## `match_concert(concert: dict, aliases: list[dict]) -> tuple[list[dict], list[dict]]`
 

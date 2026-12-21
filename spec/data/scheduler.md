@@ -6,15 +6,15 @@
 
 | 잡 | cron | 진입점 함수 | 역할 |
 |----|------|-------------|------|
-| 공연 상태 갱신 | `hour=4, minute=0` (매일) | `run_concert_status_update` | 활성 공연(UPCOMING/ONGOING) 상태 재조회, `is_coming` 동기화 |
-| 신규 공연 탐지 | `hour=4, minute=30` (매일) | `run_new_concert_collect` | KOPIS 신규·수정 공연 증분 탐지 → alias 매칭 → `concert_artist_candidate` 저장 |
+| 공연 상태 갱신 | `hour=0, minute=0` (매일) | `run_concert_status_update` | 활성 공연(UPCOMING/ONGOING) 상태를 날짜로 갱신, `is_coming` 동기화 |
+| 신규 공연 탐지 | `hour=0, minute=30` (매일) | `run_new_concert_collect` | KOPIS 신규·수정 공연 증분 탐지 → alias 매칭 → `concert_artist_candidate` 저장 |
 | 릴리즈 갱신 | `hour=5` (매일) | `run_release_update` | 내한 매칭 아티스트의 Spotify 신규 릴리즈 수집 |
 | 아티스트 이미지 수집 | `day_of_week="thu", hour=2` | `run_artist_image_update` | `image_url` 미수집 아티스트의 Spotify 프로필 이미지 수집 |
 | 로마자→한글 alias 변환 | `day_of_week="thu", hour=3` | `run_ja_romanize_collect` | `sort_name` 규칙 변환으로 `ko` alias 보완 (외부 API 미사용) |
 | setlist 수집 | `hour=6` (매일) | `run_setlist_collect` | `ENDED` 상태 공연의 setlist.fm 셋리스트 수집 |
 | 포스터 R2 이전 | `hour=4, minute=50` (매일) | `run_poster_migrate` | `poster_url`이 아직 R2가 아닌 공연의 포스터를 R2로 복사 (수집 때 복사 실패분 재시도) |
 
-- 등록 순서와 실행 순서는 무관하다 — cron 표현식이 유일한 트리거이며 잡 간 명시적 선행 의존관계는 스케줄러 레벨에 없다. 단, **아티스트 이미지(목 02:00) → 로마자 변환(목 03:00) → 신규 공연 탐지(매일 04:30) → 릴리즈 갱신(매일 05:00)** 순으로 시각을 배치해 같은 날 실행 시 데이터 정합성이 자연히 맞도록 되어 있다(예: 신규 alias가 생긴 뒤 매칭이 돌도록).
+- 등록 순서와 실행 순서는 무관하다 — cron 표현식이 유일한 트리거이며 잡 간 명시적 선행 의존관계는 스케줄러 레벨에 없다. 단, **공연 상태 갱신(매일 00:00) → 신규 공연 탐지(매일 00:30) → 아티스트 이미지(목 02:00) → 로마자 변환(목 03:00) → 릴리즈 갱신(매일 05:00)** 순으로 돈다. 목요일에 새로 생긴 alias는 다음 날 00:30 매칭부터 쓰인다.
 - APScheduler misfire(스케줄러가 다운돼 있던 사이 지나간 실행 시각)에 대한 별도 `misfire_grace_time` 설정은 없다 — 기본값(다음 실행 시각까지 유효, 지나면 스킵) 적용.
 - 잡 실행 중 예외가 발생해도 APScheduler는 다음 스케줄에 정상적으로 재실행한다 (각 `run_*` 함수 내부에서 개별 아이템 단위로 예외를 흡수하므로 잡 전체가 죽는 경우는 각 함수의 최상위 미처리 예외뿐).
 
@@ -52,11 +52,7 @@ run_ja_romanize_collect() -> None
 run_concert_status_update() -> None
 ```
 
-1. `get_active_concerts()`로 `status IN ('UPCOMING','ONGOING')` 공연 조회
-2. `ThreadPoolExecutor(max_workers=8)`로 `kopis.collect_by_id(kopis_id)` 병렬 호출
-3. 개별 future 예외는 `logger.warning`으로 흡수하고 계속 진행 (`future.result()`를 개별 try/except로 감쌈 — 한 건 실패가 전체를 막지 않음)
-4. 성공 응답만 모아 `update_concert_status()` 일괄 호출 — `updatedate` 변화 감지 시에만 `status`·`kopis_update_date` UPDATE
-5. `update_artist_is_coming()` 항상 호출
+KOPIS를 호출하지 않는다. `update_concert_status_by_date()`가 `UPCOMING`·`ONGOING` 공연의 시작일·종료일을 오늘(KST)과 비교해 `UPCOMING`·`ONGOING`·`ENDED`로 갱신한다. `PENDING`·`EXCLUDED`·`CANCELLED`·`ENDED` 공연은 바꾸지 않는다.
 
 ### `run_new_concert_collect(stdate=None, use_prfstate=False)` — 신규 공연 탐지·매칭
 
@@ -66,9 +62,20 @@ run_new_concert_collect(stdate: Optional[str] = None, use_prfstate: bool = False
 
 1. `_load_last_collect_date()`로 마지막 성공 수집일(`YYYYMMDD`)을 로드 — 있으면 `kopis.collect(afterdate=last_date)`로 증분 스캔, 없으면 `stdate`(기본 `20250101`) 기준 전체 스캔
 2. `has_match()`로 alias 매칭되는 신규 공연만 필터링 (`kopis_id not in existing_ids`)
-3. `save_concerts(new_concerts, use_prfstate=use_prfstate)` — 스케줄러 잡(기본 `use_prfstate=False`)은 무조건 `status='PENDING'`으로 저장해 검수 큐로 보냄
+3. `save_concerts(new_concerts, use_prfstate=use_prfstate)` — 스케줄러 잡(기본 `use_prfstate=False`)은 무조건 `status='PENDING'`으로 저장해 검수 큐로 보냄. 같은 공연이 이미 있으면 새로 저장하지 않고 연결한다(아래 "기존 공연과의 연결")
 4. `get_unmatched_concerts()`(매칭 없고 `status != EXCLUDED`인 공연)에 대해 `match_concert()` 재실행 → `save_concert_artist_candidates()`로 후보 저장
 5. `update_artist_is_coming()` 호출 후 `_save_last_collect_date(오늘)`로 체크포인트 갱신 — **예외 여부와 무관하게 함수 끝에서 항상 갱신**되므로, KOPIS 응답이 일부 누락된 채 실패해도 다음 실행은 그 시점부터 증분 스캔한다 (놓친 구간은 KOPIS `afterdate`가 갱신 기준 필드이므로 후속 수정분은 재탐지됨).
+
+#### 기존 공연과의 연결
+
+관리자나 수집 봇이 직접 등록한 공연(`kopis_id IS NULL`)과 KOPIS 공연이 겹칠 때의 규칙. `save_concerts()`가 처리한다.
+
+| 상황 | 처리 |
+|------|------|
+| 공연명·시작일·종료일이 모두 같고, 상태가 `EXCLUDED`·`CANCELLED`가 아님 | 새로 저장하지 않고 기존 공연의 `kopis_id`·`kopis_update_date`만 채운다. 다른 값은 바꾸지 않는다 |
+| 그 밖 (공연명이 다름, 기간이 일부만 겹침, 같은 공연이 제외·취소됨 등) | 연결하지 않고 새로 저장한다. 신규 공연 탐지에서는 `PENDING` |
+
+신규 공연 탐지에서 새로 저장한 공연은 **중복 의심**을 확인한다. `kopis_id`가 없고 `EXCLUDED`·`CANCELLED`가 아닌 공연 중 같은 아티스트가 `concert_artist`로 연결돼 있고 기간이 하루라도 겹치는 공연을 모두 찾아, 신규 공연 Discord 알림에 공연 ID·공연명·기간을 덧붙인다. 조회나 알림이 실패해도 수집은 계속한다. 관리자는 중복이면 거절한다. 거절한 행에 `kopis_id`가 남아 다시 수집되지 않는다.
 
 ### `run_artist_image_update()` — 아티스트 이미지 수집
 

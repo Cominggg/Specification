@@ -5,7 +5,7 @@ Base URL: `/api`
 인증 필요 엔드포인트는 `Authorization: Bearer {accessToken}` 헤더를 요구합니다.
 ADMIN 전용 엔드포인트는 일반 사용자 접근 시 `403` 반환합니다.
 
-인증 열 표기: `불필요`(비로그인 허용) · `필요`(USER·ADMIN) · `ADMIN` · `PENDING 전용`.
+인증 열 표기: `불필요`(비로그인 허용) · `필요`(USER·ADMIN) · `ADMIN` · `ADMIN·BOT`(관리자와 수집 봇, [auth-policy.md](../policy/auth-policy.md) "수집 봇 인증") · `PENDING 전용`.
 가입 미완료(PENDING) 토큰은 `GET /api/auth/me`, `POST /api/auth/logout`·`/api/auth/app/logout`, `DELETE /api/auth/withdraw`, `POST /api/auth/register`만 호출할 수 있고, 그 외 `필요` 엔드포인트는 `403 FORBIDDEN`.
 
 ---
@@ -220,20 +220,20 @@ ADMIN 전용 엔드포인트는 일반 사용자 접근 시 `403` 반환합니�
 ### 관리자 (ROLE_ADMIN)
 | 메서드 | 엔드포인트 | 인증 |
 |--------|------------|------|
-| GET | `/api/admin/artists` | ADMIN |
-| GET | `/api/admin/artists/{id}` | ADMIN |
-| PUT | `/api/admin/artists/{id}` | ADMIN |
-| GET | `/api/admin/concerts/excluded` | ADMIN |
-| GET | `/api/admin/concerts/pending` | ADMIN |
-| POST | `/api/admin/concerts` | ADMIN |
-| GET | `/api/admin/concerts/{id}` | ADMIN |
-| PUT | `/api/admin/concerts/{id}` | ADMIN |
+| GET | `/api/admin/artists` | ADMIN·BOT |
+| GET | `/api/admin/artists/{id}` | ADMIN·BOT |
+| PUT | `/api/admin/artists/{id}` | ADMIN·BOT |
+| GET | `/api/admin/concerts/excluded` | ADMIN·BOT |
+| GET | `/api/admin/concerts/pending` | ADMIN·BOT |
+| POST | `/api/admin/concerts` | ADMIN·BOT |
+| GET | `/api/admin/concerts/{id}` | ADMIN·BOT |
+| PUT | `/api/admin/concerts/{id}` | ADMIN·BOT |
 | PUT | `/api/admin/concerts/{id}/state` | ADMIN |
 | PUT | `/api/admin/concerts/{id}/approve` | ADMIN |
 | PUT | `/api/admin/concerts/{id}/reject` | ADMIN |
 | POST | `/api/admin/concerts/{id}/candidates` | ADMIN |
 | DELETE | `/api/admin/concerts/{id}/candidates/{artistId}` | ADMIN |
-| POST | `/api/admin/concerts/{id}/artists` | ADMIN |
+| POST | `/api/admin/concerts/{id}/artists` | ADMIN·BOT |
 | DELETE | `/api/admin/concerts/{id}/artists/{artistId}` | ADMIN |
 
 | GET | `/api/admin/inquiries` | ADMIN |
@@ -257,9 +257,9 @@ ADMIN 전용 엔드포인트는 일반 사용자 접근 시 `403` 반환합니�
 ### Data 파이프라인 연동 (ROLE_ADMIN)
 | 메서드 | 엔드포인트 | 인증 |
 |--------|------------|------|
-| GET | `/api/admin/data/search/artists` | ADMIN |
+| GET | `/api/admin/data/search/artists` | ADMIN·BOT |
 | GET | `/api/admin/data/search/concerts` | ADMIN |
-| POST | `/api/admin/data/collect/artists` | ADMIN |
+| POST | `/api/admin/data/collect/artists` | ADMIN·BOT |
 | POST | `/api/admin/data/collect/concerts` | ADMIN |
 | POST | `/api/admin/data/collect/artists/{id}/releases` | ADMIN |
 | POST | `/api/admin/data/collect/concerts/{id}/setlist` | ADMIN |

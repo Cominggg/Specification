@@ -127,6 +127,10 @@ services:
 | `R2_BUCKET` | 버킷 이름 `coming-images` (`be.env`) |
 | `IMAGE_PUBLIC_BASE_URL` | 공개 이미지 도메인 `https://img.comingg.com` — `complete` 응답 URL과 도메인 API의 URL 검증 기준 (`be.env`) |
 
+### 수집 봇 키 해시 (Backend secret)
+
+`BOT_API_KEY_HASH` — 수집 봇 키의 SHA-256 소문자 16진수 64자(`be.env`). 비어 있으면 봇 인증만 꺼지고 서버는 정상 기동한다. 키 원문은 등록하지 않는다. 바꾸려면 새 해시를 등록하고 Backend를 다시 배포한다 ([auth-policy.md](../policy/auth-policy.md) "수집 봇 인증").
+
 ### 이미지 업로드 공개 시각 (Backend 설정, secret 아님)
 
 `IMAGE_USER_UPLOAD_OPEN_AT` — 회원 사진 업로드(`PROFILE`·`POST`) 공개 시각(KST, `yyyy-MM-ddTHH:mm:ss`). 기본값 `2027-01-09T00:00:00`을 `application.yaml`에 둔다. 바꾸려면 값 변경 후 Backend 재배포 ([image-policy.md](../policy/image-policy.md) "공개 순서").

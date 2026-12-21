@@ -5,7 +5,7 @@
 ```sql
 CREATE TABLE "user" (
     id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    provider varchar(20) NOT NULL,              -- GOOGLE / KAKAO / APPLE
+    provider varchar(20) NOT NULL,              -- GOOGLE / KAKAO / APPLE / service(수집 봇 계정)
     provider_id varchar(255) NOT NULL,          -- 탈퇴 시 'withdrawn:{id}'로 치환
     email varchar(255),
     nickname varchar(50),                       -- 가입 완료 전·탈퇴 후 NULL
@@ -74,7 +74,8 @@ CREATE TABLE concert (
     view_count bigint NOT NULL DEFAULT 0,
     kopis_update_date date NOT NULL,
     fetch_attempted_at timestamptz,
-    ticket_open_at timestamp
+    ticket_open_at timestamp,
+    created_by bigint                           -- 직접 등록한 관리자·수집 봇의 user.id. KOPIS 수집분과 V52 이전 행은 NULL
 );
 CREATE INDEX idx_concert_date_range ON concert (start_date, end_date, status);
 CREATE INDEX idx_concert_ticket_open_at ON concert (ticket_open_at, status);
@@ -422,3 +423,4 @@ CREATE INDEX idx_image_upload_target ON image_upload (target_type, target_id);  
 | 2026-12-07 | image_upload 테이블 추가 — R2 이미지 업로드 기록·미연결 업로드 정리 (V49 마이그레이션, Backend#158) |
 | 2026-12-07 | user.profile_image_url(text) 다시 추가(V20에서 삭제했던 기능을 R2 기반으로 재도입), image_upload에 target_type·target_id·인덱스 추가 — 업로드가 연결된 프로필·게시글·공지·공연을 기록 (V50 마이그레이션, 이미지 스토리지 Run 2) |
 | 2026-12-07 | concert_image 사용 중단 — 읽기·쓰기 모두 하지 않음. 삭제는 후속 이슈 |
+| 2026-12-21 | concert.created_by(bigint) 컬럼 추가, 수집 봇 계정(user 1행, provider=service) 추가 (V52 마이그레이션, Specification#6) |

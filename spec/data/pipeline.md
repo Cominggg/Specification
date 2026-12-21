@@ -6,6 +6,7 @@ Python 별도 레포지토리(`coming-data`)로 구현. Spring 백엔드와 동�
 
 - [scheduler.md](scheduler.md) — 잡별 cron 시각·진입점·의존관계·재시도/misfire 정책, CLI 커맨드
 - [matchers.md](matchers.md) — 공연-아티스트 매칭 함수 로직
+- [collector-bot.md](collector-bot.md) — 수집 봇의 공연·아티스트 직접 등록 절차 (파이프라인 밖, 관리자 API 사용)
 - [error-handling.md](error-handling.md) — 공통 예외 처리·재시도·체크포인트(재개) 컨벤션
 - [collectors/musicbrainz.md](collectors/musicbrainz.md) — MusicBrainz 아티스트 수집 + Last.fm 인기도 필터
 - [collectors/release.md](collectors/release.md) — Spotify 릴리즈(앨범·싱글) + 트랙·커버아트 수집
@@ -54,8 +55,8 @@ coming-data/
 
 | 작업 | 스케줄 | 진입점 |
 |------|--------|--------|
-| 공연 상태 갱신 | 매일 04:00 | `run_concert_status_update` |
-| 신규 공연 탐지·매칭 | 매일 04:30 | `run_new_concert_collect` |
+| 공연 상태 갱신 | 매일 00:00 | `run_concert_status_update` |
+| 신규 공연 탐지·매칭 | 매일 00:30 | `run_new_concert_collect` |
 | 릴리즈 갱신 | 매일 05:00 | `run_release_update` |
 | 아티스트 이미지 수집 | 목요일 02:00 | `run_artist_image_update` |
 | 로마자→한글 alias 변환 | 목요일 03:00 | `run_ja_romanize_collect` |
@@ -89,8 +90,8 @@ cron 정의·의존관계·실패 시 정책은 [scheduler.md](scheduler.md) 참
 
 ```sql
 concert_artist 존재
-  AND concert.status NOT IN ('EXCLUDED', 'PENDING')
-  AND concert.end_date >= CURRENT_DATE
+  AND concert.status IN ('UPCOMING', 'ONGOING')
+  AND concert.end_date >= 오늘(KST)
 ```
 
 - 호출 시점: `run_concert_status_update` 완료 후, `collect_and_save_concert` 단건 수집 성공 후 (어드민이 PENDING 공연을 `concert_artist`로 승인할 때는 BE 쪽에서 별도 처리)

@@ -1,6 +1,6 @@
 # 관리자 API (ROLE_ADMIN)
 
-모든 엔드포인트는 `ROLE_ADMIN` 권한이 필요합니다. 일반 사용자 접근 시 `403` 반환.
+모든 엔드포인트는 `ROLE_ADMIN` 권한이 필요합니다. 일반 사용자 접근 시 `403` 반환. 일부 아티스트·공연 API는 수집 봇(`ROLE_BOT`)도 호출할 수 있습니다 ([auth-policy.md](../policy/auth-policy.md) "수집 봇 인증").
 
 ---
 
@@ -225,6 +225,10 @@
 | `INVALID_INPUT` | 400 | 필수 필드 누락·공백, `bookingLinks[]`의 `name`·`url` 공백 |
 | `CONCERT_POSTER_INVALID` | 400 | `posterUrl`이 쓸 수 없는 값 (아래 "포스터 URL 규칙") |
 | `CONCERT_ALREADY_EXISTS` | 409 | `title`·`startDate`·`endDate`가 모두 같은 공연이 이미 있음 |
+
+### 비고
+
+- 요청한 관리자 또는 수집 봇의 회원 번호를 `concert.created_by`에 저장한다. 응답에는 넣지 않는다
 
 ### 포스터 URL 규칙
 
@@ -994,7 +998,7 @@
 | `email` | String? | 이메일 |
 | `nickname` | String? | 닉네임 (회원가입 미완료(PENDING)면 `null`) |
 | `profileImageUrl` | String? | 프로필 사진 URL. 없으면 `null` |
-| `provider` | String | `google` \| `kakao` \| `apple` |
+| `provider` | String | `google` \| `kakao` \| `apple` \| `service`(수집 봇 계정) |
 | `role` | String | `USER` \| `ADMIN` \| `PENDING` |
 | `status` | String | `ACTIVE` \| `SUSPENDED` |
 | `suspendedUntil` | String? | 정지 종료 시각(`yyyy-MM-ddTHH:mm:ss`, KST). `status=SUSPENDED`에서 `null`이면 영구 정지 |
