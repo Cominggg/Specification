@@ -12,6 +12,14 @@
 - `spec/policy/constraints.md` — "KOPIS 단독 사용" 문구 수정
 - 코드와 다르던 설명 정정: 공연 상태 갱신·신규 공연 탐지 시각과 방식(`scheduler.md`·`pipeline.md`·`features.md`·`kopis.md`), KOPIS 단건 수집 결과(`api/pipeline.md`·`matchers.md`), ADM-03 구현 상태(`features-admin.md`)
 
+## 2026-12-24
+
+> 수집 봇 직접 등록 Run 리뷰 반영 (Specification#6, Backend#169·Data#102 리뷰).
+
+- `spec/policy/auth-policy.md` — `Authorization`과 함께 보내면 봇 인증 안 함, 형식이 틀린 해시는 봇 인증만 끔, 봇 계정 찾는 법, 대리 탈퇴 403, 요청 한도
+- `spec/api/admin.md` — 봇 계정 대리 탈퇴 `FORBIDDEN`(403), 포스터 교체 시 이전 객체 삭제는 되돌릴 수 없음
+- `spec/data/collector-bot.md` — 중복 확인을 공연명·기간으로(거절 공연은 아티스트 없음), 409·429 처리, 새 아티스트 판별, 아티스트 `links`·`imageUrl` 금지, 대기·제외·취소 공연 수정 금지, 기존 공연 아티스트 연결 추가, 포스터 교체 금지, 공연명·기간 변경 시 중복 확인, 릴리즈 수집 조건
+
 ## 2026-12-17
 
 > 명세 디렉터리 구조 정리. 내용 변경 없음.
