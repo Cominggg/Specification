@@ -136,6 +136,7 @@ Data 응답은 snake_case로 받아 BE 응답에서는 camelCase로 내보낸다
 
 - Data 파이프라인이 동기적으로 처리하여 수집 결과를 즉시 반환
 - 릴리즈(앨범) 수집은 포함되지 않음 — `POST /api/admin/data/collect/artists/{id}/releases` 별도 호출 필요
+- 수집 봇(`ROLE_BOT`)이 이미 있는 MBID를 요청하면 Data를 부르지 않고 아무 값도 바꾸지 않는다. `200`에 `success: false`, `reason: already_exists`, 기존 `artistId`·`mbid`·`name`을 돌려준다. 확인은 같은 MBID 수집 잠금 안에서 하므로 동시에 요청해도 새로 추가되는 것은 한 번뿐이다. 관리자 요청은 지금처럼 Data가 처리한다(기존 아티스트에 별칭·링크를 덧붙이고 성공을 돌려줌)
 
 ---
 
