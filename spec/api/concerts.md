@@ -103,7 +103,7 @@
 
 ### 비고
 
-- BE 반환 건수: 상위 10건. 정렬: 상태 우선순위(`UPCOMING`·`ONGOING` → `ENDED` → `CANCELLED`) 후 `view_count` 내림차순. `EXCLUDED`·`PENDING`은 제외
+- BE 반환 건수: 상위 10건. `UPCOMING`·`ONGOING`만 포함하며, 10건보다 적으면 있는 만큼만 반환한다(종료·취소 공연으로 채우지 않음). 정렬: `view_count DESC, id DESC`
 - 홈 캐러셀: 상위 5건 FE 슬라이싱
 - 홈 "인기 공연" 섹션: desktop 3건 / mobile 6건 FE 슬라이싱
 
@@ -292,6 +292,46 @@
 - 매칭된 셋리스트가 없으면 `200` + `{"tracks": [], "sourceUrl": null}`
 - setlist.fm에서 삭제된 셋리스트(404)도 `200` + `{"tracks": [], "sourceUrl": null}`이며, 이 빈 결과도 12시간 캐시한다
 - `sourceUrl`이 `null`이면 클라이언트는 `https://www.setlist.fm/`(홈)으로 대체해 출처를 표시한다 (API Terms §4 attribution)
+
+---
+
+## GET /api/concerts/setlists/recent
+
+**용도**: 셋리스트가 있는 최근 종료 공연을 곡 미리보기와 함께 조회합니다. (인증 불필요, 홈 "지난 공연 셋리스트")
+
+### 요청
+
+**Query Parameters**
+
+| 이름 | 타입 | 필수 | 기본값 | 설명 |
+|------|------|------|--------|------|
+| `size` | int | N | `3` | 최대 반환 건수 (1~10) |
+
+### 응답
+
+배열 형태 (페이지네이션 없음). 항목:
+
+| 필드 | 타입 | 설명 |
+|------|------|------|
+| `concert` | Object | 공연 요약. `GET /api/concerts` `content` 항목과 동일 구조 |
+| `trackCount` | int | 전체 곡 수 (1 이상) |
+| `previewTracks` | Object[] | 앞에서부터 최대 3곡 |
+| `previewTracks[].order` | int | 곡 순서 |
+| `previewTracks[].title` | String | 곡명 |
+| `sourceUrl` | String? | setlist.fm 셋리스트 페이지 URL. `GET /api/concerts/{id}/setlist`와 같은 규칙 |
+
+### 에러
+
+| 코드 | 상태 코드 | 설명 |
+|------|-----------|------|
+| `INVALID_INPUT` | 400 | `size`가 1~10 범위를 벗어남 |
+
+### 비고
+
+- 대상: `setlist` 매칭이 있는 `ENDED` 공연. 정렬: `endDate DESC, id DESC`
+- 곡은 `GET /api/concerts/{id}/setlist`와 같은 방식(요청 시점 조회, Redis 12시간 캐시)으로 가져오며 DB에 저장하지 않는다. 빈 셋리스트를 대비해 후보를 `size + 2`건까지 조회한다
+- 곡이 없거나 setlist.fm 조회에 실패한 공연은 결과에서 뺀다. 그래서 `size`보다 적게 반환할 수 있고, 모두 빠지면 `200` + `[]`이다 (503을 반환하지 않음)
+- 2건 미만이면 클라이언트가 섹션을 숨긴다
 
 ---
 

@@ -1,3 +1,16 @@
+## 2026-12-31 (3)
+
+> 디자인 공통화 R2 Backend·Data 계약. 결정 기록 Specification#7. 구현 전 계약을 먼저 반영한다.
+
+- `spec/api/concerts.md` — `GET /api/concerts/setlists/recent` 신규(최근 종료 공연 셋리스트 미리보기), `GET /api/concerts/popular`는 예정·진행 중만
+- `spec/api/artists.md` — `GET /api/artists/{id}/concerts`에 `posterUrl`과 탭별 고정 정렬
+- `spec/api/posts.md` — `PostSummary`에 `commentCount`. 사용 API 목록에서 트렌딩 태그를 빼고 인기글 게시판을 넣어 정정
+- `spec/api/auth.md` — `GET /api/auth/me`에 `provider`·`createdAt`
+- `spec/api/my.md` — `GET /api/me/concerts/history`에 `hasSetlist`
+- `spec/api/_index.md` — 지원하지 않는 메서드는 405 `METHOD_NOT_ALLOWED`(기존 500)
+- `spec/data/collectors/kopis.md` — 공연장명 중복 표기 정리 규칙
+- `spec/features.md` — CON-03 종료·취소 제외, CON-05 셋리스트 미리보기
+
 ## 2026-12-31 (2)
 
 > 디자인 공통화 R1 화면 확인 결정 반영 (Specification#7, App#44·Frontend#219). 사용자가 웹·에뮬레이터 화면을 보고 정한 16건.

@@ -308,6 +308,8 @@ Cookie에서 Refresh Token 자동 추출 (별도 바디 없음).
 | `agreedMarketing` | Boolean | 마케팅 수신 동의 여부 (미동의 또는 PENDING 상태이면 `false`) |
 | `profileImageUrl` | String? | 프로필 사진 URL (`https://img.comingg.com/profiles/...`). 없으면 `null` |
 | `imageUploadEnabled` | Boolean | 회원 사진 업로드(`PROFILE`·`POST`) 공개 여부. `false`면 웹·앱이 프로필 사진 등록·게시글 사진 넣기 버튼을 숨긴다 ([image-policy.md](../policy/image-policy.md) "공개 순서") |
+| `provider` | String | 가입에 쓴 소셜 로그인. `google` \| `kakao` \| `apple` |
+| `createdAt` | String | 계정 생성 일시 (ISO 8601). 첫 소셜 로그인 시각이라 가입 완료 시각과 다를 수 있다 |
 
 ```json
 {
@@ -317,7 +319,9 @@ Cookie에서 Refresh Token 자동 추출 (별도 바디 없음).
   "role": "USER",
   "agreedMarketing": true,
   "profileImageUrl": null,
-  "imageUploadEnabled": false
+  "imageUploadEnabled": false,
+  "provider": "google",
+  "createdAt": "2026-09-08T10:00:00"
 }
 ```
 

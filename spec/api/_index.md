@@ -84,6 +84,7 @@ ADMIN 전용 엔드포인트는 일반 사용자 접근 시 `403` 반환합니�
 | `401` | `UNAUTHORIZED` | 인증 필요 경로에 토큰 없음·만료·위조. 비로그인 허용 경로에서는 잘못된 토큰을 무시하고 비로그인으로 처리 |
 | `403` | `FORBIDDEN` | 권한 없음 (ADMIN 전용, PENDING 사용자의 일반 API 접근 등). 정지 회원은 `USER_SUSPENDED`, 정지 중 탈퇴 회원의 재가입은 `REJOIN_RESTRICTED` |
 | `404` | 도메인 `*_NOT_FOUND` | 리소스 없음 |
+| `405` | `METHOD_NOT_ALLOWED` | 경로는 있지만 지원하지 않는 HTTP 메서드. `Allow` 헤더에 지원 메서드를 담는다 |
 | `409` | 도메인 코드 | 중복 요청 |
 | `429` | `RATE_LIMIT_EXCEEDED` | IP 단위 요청 한도 초과 (전 엔드포인트) |
 | `500` | `INTERNAL_ERROR` | 서버 내부 오류 |
@@ -147,6 +148,7 @@ ADMIN 전용 엔드포인트는 일반 사용자 접근 시 `403` 반환합니�
 | GET | `/api/concerts` | 불필요 |
 | GET | `/api/concerts/popular` | 불필요 |
 | GET | `/api/concerts/ticketing` | 불필요 |
+| GET | `/api/concerts/setlists/recent` | 불필요 |
 | GET | `/api/concerts/stats` | 불필요 |
 | GET | `/api/concerts/{id}` | 불필요 |
 | GET | `/api/concerts/{id}/setlist` | 불필요 |

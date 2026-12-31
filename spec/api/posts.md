@@ -235,6 +235,7 @@
 | `coverConcertId` | Long? | 대표 공연 ID. 상세 API와 같은 규칙(응답 `entityTags`에 없으면 `null`) |
 | `recommendCount` | Long | 추천 수 |
 | `viewCount` | Long | 조회 수 |
+| `commentCount` | Long | 삭제되지 않은 댓글·답글 수. 상세 API와 같은 값 |
 | `createdAt` | String | 작성일시 |
 
 ```json
@@ -250,6 +251,7 @@
       "coverConcertId": 1,
       "recommendCount": 128,
       "viewCount": 3204,
+      "commentCount": 4,
       "createdAt": "2026-09-08T10:00:00"
     }
   ],
@@ -257,7 +259,7 @@
 }
 ```
 
-`PostSummary`는 이 목록 API·인기 게시글 API·트렌딩 태그 API의 게시글 목록·백링크 API(`GET /api/entities/{type}/{id}/posts`)·통합 검색 API(`GET /api/search`)에서 공통으로 사용되며 `viewCount`·`coverConcertId`를 동일하게 포함합니다.
+`PostSummary`는 이 목록 API·인기 게시글 API·인기글 게시판 API·백링크 API(`GET /api/entities/{type}/{id}/posts`)·통합 검색 API(`GET /api/search`)에서 공통으로 사용되며 `viewCount`·`commentCount`·`coverConcertId`를 동일하게 포함합니다.
 
 ---
 

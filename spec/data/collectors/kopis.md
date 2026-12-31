@@ -30,6 +30,7 @@ GET /openApi/restful/pblprfr/{kopis_id}?service={key}
 
 응답 XML: `<dbs><db>{목록 필드} + <poster/><pcseguidance/><visit/><styurls><styurl/>...</styurls></db></dbs>`
 
+- `fcltynm`(목록·상세 공통) → `venue_name`. `공연장명 (같은 공연장명)`처럼 같은 이름이 반복되면 앞쪽 하나만 저장한다(닫는 괄호 앞 공백 1칸까지 허용, 식 `^(.+) \(\1 ?\)$`). `올림픽공원 (올림픽홀)`처럼 괄호 안이 다르면 그대로 둔다. 기존 행은 Backend `V53`에서 정리한다
 - `pcseguidance` → `price`, `poster` → `poster_url`, `visit` → 내한 여부(`"Y"`/그 외)
 - `styurls/styurl[]`는 읽지 않는다. 공연 상세 이미지는 수집·저장하지 않는다 (2026-12 기능 제거, Specification#5). `concert_image` 테이블은 V51에서 삭제됐다
 - `poster`는 저장 직후 R2로 복사한다 ([pipeline.md](../pipeline.md) "포스터 R2 이전")

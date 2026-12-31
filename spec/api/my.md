@@ -105,11 +105,13 @@
 | `venue` | String | 공연장명 |
 | `posterUrl` | String? | 공연 포스터 URL (없으면 `null`) |
 | `status` | String | 공연 상태 |
+| `hasSetlist` | Boolean | setlist.fm 셋리스트와 매칭된 공연인지 여부 |
 
 ### 비고
 
 - `endDate < 오늘`인 항목만 반환 (BE 필터링)
 - 기본 정렬: `startDate` 내림차순
+- `hasSetlist`는 매칭 여부만 뜻한다. setlist.fm에서 삭제됐거나 곡이 비어 있으면 `true`여도 셋리스트 조회 결과가 빈 목록일 수 있다
 - PENDING·EXCLUDED 공연은 캘린더에 담겨 있어도 제외
 
 

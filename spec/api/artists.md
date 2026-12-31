@@ -158,6 +158,7 @@
 | `startDate` | String | 시작일 |
 | `endDate` | String | 종료일 (`YYYY-MM-DD`) |
 | `venue` | String | 공연장명 |
+| `posterUrl` | String? | 공연 포스터 URL (없으면 `null`) |
 | `status` | String | `UPCOMING` \| `ONGOING` \| `ENDED` \| `CANCELLED` |
 
 ### 에러
@@ -171,6 +172,7 @@
 
 - `upcoming`: status가 `UPCOMING` 또는 `ONGOING`인 항목
 - `past`: status가 `ENDED` 또는 `CANCELLED`인 항목
+- 정렬(고정): `upcoming`은 `startDate ASC, id ASC`, `past`·`all`은 `startDate DESC, id DESC`
 
 ---
 
