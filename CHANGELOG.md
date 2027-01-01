@@ -1,4 +1,12 @@
-## 2027-01-02
+## 2027-01-02 (2)
+
+> 디자인 공통화 R3 웹 공연 화면 확인 결정 반영 (Specification#7, Frontend#221).
+
+- `spec/client/design.md` — 웹 카드의 상태 문구는 포스터 아래쪽 그늘 위 글자, 여러 날 공연은 카드에도 끝나는 날 표시
+- `spec/features.md`·`spec/policy/ux-policy.md` — 공연 목록 페이지 크기 웹 30건(앱 20건 유지)
+- `spec/policy/ux-policy.md` — 웹 5xx는 화면 안 오류와 재시도, 동작 실패만 토스트
+
+## 2027-01-02 (1)
 
 > 최근 셋리스트 API 구현 확정 반영 (Specification#7, Backend#176 배포).
 
