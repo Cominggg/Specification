@@ -4,6 +4,7 @@
 
 - `spec/client/design.md` — 웹 카드의 상태 문구는 포스터 아래쪽 그늘 위 글자, 여러 날 공연은 카드에도 끝나는 날 표시
 - `spec/features.md`·`spec/policy/ux-policy.md` — 공연 목록 페이지 크기 웹 30건(앱 20건 유지)
+- `spec/features.md` — 웹 캘린더 목록에서 여러 날 공연은 날마다 표시, 일정 없는 날 안내
 - `spec/policy/ux-policy.md` — 웹 5xx는 화면 안 오류와 재시도, 동작 실패만 토스트
 
 ## 2027-01-02 (1)
