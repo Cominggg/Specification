@@ -1,3 +1,9 @@
+## 2027-01-01
+
+> 최근 셋리스트 API 보완 (Specification#7). R2 배포 뒤 운영에서 홈 기본값 3건 요청에 1건만 반환됨을 확인. 구현 전 계약을 먼저 반영한다.
+
+- `spec/api/concerts.md` — `GET /api/concerts/setlists/recent` 후보를 `size + 2`건에서 최대 20건으로 늘리고, `size`건이 찰 때까지 이어서 조회
+
 ## 2026-12-31 (3)
 
 > 디자인 공통화 R2 Backend·Data 계약. 결정 기록 Specification#7. 구현 전 계약을 먼저 반영한다.
