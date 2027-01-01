@@ -1,3 +1,9 @@
+## 2027-01-02
+
+> 최근 셋리스트 API 구현 확정 반영 (Specification#7, Backend#176 배포).
+
+- `spec/api/concerts.md` — `GET /api/concerts/setlists/recent`에서 전에 조회가 실패한 후보를 다시 시도하는 순서와 조건 추가
+
 ## 2027-01-01 (2)
 
 > 디자인 공통화 R3 웹 리디자인 계약 (Specification#7, G1 승인). 구현 전 계약을 먼저 반영한다.
