@@ -1,4 +1,15 @@
-## 2027-01-01
+## 2027-01-01 (2)
+
+> 디자인 공통화 R3 웹 리디자인 계약 (Specification#7, G1 승인). 구현 전 계약을 먼저 반영한다.
+
+- `spec/api/artists.md` — `GET /api/artists/{id}/concerts`에 `hasSetlist`, `links[].id`·`label`이 원문 값임을 정정
+- `spec/client/design.md` — 상세 무대 티켓 오픈 시각 병기, 공연 상세의 지난 공연 표시, "담은 공연"·"지난 공연" 용어, 다음 내한 최대 5건, 공연 태그는 공연명만, 주황 점 색
+- `spec/features.md` — 공연 목록 탭, 캘린더 점·월 전체 목록, 웹 MY 화면 분리, 가입 3단계, 임시 저장, 웹 홈 인기 공연 제외, 멘션 입력 방식(`@`·`/`)과 댓글 신고 문구 정정
+- `spec/policy/ux-policy.md` — 웹 홈 섹션 구성 교체(히어로 캐러셀·인기 공연 삭제), "지난 공연" 용어
+- `spec/client/post-content.md` — 웹 글쓰기 임시 저장
+- `spec/api/concerts.md`·`my.md`·`releases.md`·`posts.md` — 다중 `status` 형식, 용어, EP 필터 불가, 삭제 댓글 닉네임 표시 설명
+
+## 2027-01-01 (1)
 
 > 최근 셋리스트 API 보완 (Specification#7). R2 배포 뒤 운영에서 홈 기본값 3건 요청에 1건만 반환됨을 확인. 구현 전 계약을 먼저 반영한다.
 

@@ -95,7 +95,7 @@
 | `isFollowing` | Boolean | 팔로우 여부 (비인증 시 `false`) |
 | `followersCount` | long | 팔로워 수 (`user_follow_artist` COUNT) |
 | `links` | Object[] | 외부 링크 목록 |
-| `links[].id` | String | 링크 타입 식별자 (`artist_url.type`) |
+| `links[].id` | String | 링크 타입 식별자. `artist_url.type` 원문 (예: `Spotify`, `AppleMusic`, `Official`) |
 | `links[].label` | String | 표시 이름 (예: `"Spotify"`) |
 | `links[].url` | String | URL |
 
@@ -109,8 +109,8 @@
   "isFollowing": false,
   "followersCount": 24800,
   "links": [
-    { "id": "spotify", "label": "Spotify", "url": "https://..." },
-    { "id": "youtube", "label": "YouTube", "url": "https://..." }
+    { "id": "Spotify", "label": "Spotify", "url": "https://..." },
+    { "id": "YouTube", "label": "YouTube", "url": "https://..." }
   ]
 }
 ```
@@ -123,7 +123,7 @@
 
 ### 비고
 
-- `links[].label`은 `artist_url.type`을 BE에서 사람이 읽기 좋은 이름으로 변환해 반환
+- `links[].label`은 대부분 `artist_url.type` 원문 그대로다. 표시 이름은 클라이언트가 `id`로 정하고(예: `AppleMusic` → "Apple Music", `Official` → "공식 사이트"), 모르는 `id`는 `label`을 쓴다
 
 ---
 
@@ -160,6 +160,7 @@
 | `venue` | String | 공연장명 |
 | `posterUrl` | String? | 공연 포스터 URL (없으면 `null`) |
 | `status` | String | `UPCOMING` \| `ONGOING` \| `ENDED` \| `CANCELLED` |
+| `hasSetlist` | Boolean | setlist.fm 셋리스트와 매칭된 공연인지 여부 |
 
 ### 에러
 
@@ -172,6 +173,7 @@
 
 - `upcoming`: status가 `UPCOMING` 또는 `ONGOING`인 항목
 - `past`: status가 `ENDED` 또는 `CANCELLED`인 항목
+- `hasSetlist`는 `GET /api/me/concerts/history`와 같은 기준이며 모든 `tab`에 내려간다. 매칭 여부만 뜻하므로 `true`여도 셋리스트 조회 결과가 빈 목록일 수 있다. 셋리스트 버튼은 `true`인 공연에만 둔다
 - 정렬(고정): `upcoming`은 `startDate ASC, id ASC`, `past`·`all`은 `startDate DESC, id DESC`
 
 ---

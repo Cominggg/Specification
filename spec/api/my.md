@@ -4,7 +4,7 @@
 
 ## GET /api/me/summary
 
-**용도**: MY 첫 화면에 필요한 숫자(팔로잉 아티스트·예정 공연·다녀온 공연·처리 중 문의)와 다음 공연 1건을 한 번에 조회합니다. **(인증 필요)**
+**용도**: MY 첫 화면에 필요한 숫자(팔로잉 아티스트·예정 공연·지난 공연·처리 중 문의)와 다음 공연 1건을 한 번에 조회합니다. **(인증 필요)**
 
 ### 요청
 
@@ -17,7 +17,7 @@
 | `followingCount` | long | 팔로잉 아티스트 수. `GET /api/artists?following=true`의 `totalElements`와 같은 조건 |
 | `upcomingCount` | long | 예정·진행 중 공연 수. `GET /api/me/concerts/upcoming`의 `totalElements`와 같은 조건 |
 | `nextConcert` | Object? | 예정·진행 중 공연 중 `startDate` 오름차순 첫 항목. `GET /api/me/concerts/upcoming` `content` 항목과 동일 구조(식별자 필드 `concertId`, `posterUrl` 포함). 없으면 `null` |
-| `historyCount` | long | 다녀온 공연 수. `GET /api/me/concerts/history`의 `totalElements`와 같은 조건 |
+| `historyCount` | long | 지난 공연 수. `GET /api/me/concerts/history`의 `totalElements`와 같은 조건 |
 | `inProgressInquiryCount` | long | 처리 중 문의 수. `GET /api/me/inquiries?status=IN_PROGRESS`의 `totalElements`와 같은 조건 |
 
 ```json
